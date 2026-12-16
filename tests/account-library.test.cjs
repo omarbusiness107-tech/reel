@@ -84,3 +84,44 @@ test('frontend sync never sends an owner id and does not persist signed-in state
   assert.match(html,/localStorage\.setItem\(GUEST_KEY/);
   assert.doesNotMatch(html,/localStorage\.setItem\([^,]+,\s*JSON\.stringify\(state\)\)[\s\S]{0,80}scheduleCloudSync/);
 });
+
+test('cross-device episode marks repair the cursor used by Continue and Details', () => {
+  const tracking = require('../assets/tracking-core.js');
+  const { progressParts } = require('../assets/continue.js');
+  const season = length => Array.from({ length }, (_, index) => index + 1);
+  const seasonGuide = [
+    { number: 1, episodes: season(23) },
+    { number: 2, episodes: season(23) }
+  ];
+  const watched = [...season(23).map(n => '1:' + n), ...season(7).map(n => '2:' + n)];
+  const row = {
+    id: 'membership', current_season: 2, current_episode: 1,
+    watched_episodes: [...watched].reverse(),
+    title: { media_type: 'series', title: 'Cross-device fixture', metadata: { seasonGuide } }
+  };
+  const [title] = AccountLibrary.fromRows([row]);
+  assert.deepEqual([title.season, title.episode], [2, 7]);
+  assert.deepEqual(title.watchedEpisodes, row.watched_episodes);
+  assert.equal(tracking.seasonProgress(title, 2).watched, 7);
+  assert.deepEqual(progressParts(title, tracking), {
+    unit: 'episodes', current: 7, season: 2, completed: 30, total: 46
+  });
+  assert.equal(tracking.progress(title).next.number, 8);
+});
+
+test('episode corrections, season boundaries and legacy progress keep their meaning', () => {
+  const title = { media_type: 'series', title: 'Sync fixture' };
+  const rows = [
+    { current_season: 2, current_episode: 12, watched_episodes: ['2:9', '2:3', '1:23'] },
+    { current_season: 2, current_episode: 1, watched_episodes: [] },
+    { current_season: 2, current_episode: 1, watched_episodes: null },
+    { current_season: 3, current_episode: 0, watched_episodes: ['2:23'] },
+    { current_season: 2, current_episode: 0, watched_episodes: ['1:23', '2:7'] },
+    { current_season: 2, current_episode: 1, watched_episodes: ['invalid'] },
+    { current_season: 1999, current_episode: 1, watched_episodes: ['1999:15', '2000:2'],
+      title: { ...title, media_type: 'anime' } }
+  ];
+  const positions = AccountLibrary.fromRows(rows.map(row => ({ title, ...row })))
+    .map(item => [item.season, item.episode]);
+  assert.deepEqual(positions, [[2, 9], [2, 0], [2, 1], [3, 0], [2, 7], [2, 1], [2000, 2]]);
+});

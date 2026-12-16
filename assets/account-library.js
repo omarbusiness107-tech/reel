@@ -97,6 +97,33 @@
 
   const millis = value => value ? new Date(value).valueOf() : null;
 
+  function restoreEpisodeCursor(item) {
+    if ((item.type !== 'series' && item.type !== 'anime') || !item.watchedEpisodes) return;
+    if (!item.watchedEpisodes.length) {
+      item.episode = 0;
+      return;
+    }
+
+    let latestSeason = 0;
+    let latestEpisode = 0;
+    for (const key of item.watchedEpisodes) {
+      const match = typeof key === 'string' && /^([1-9]\d*):([1-9]\d*)$/.exec(key);
+      if (!match) continue;
+      const season = Number(match[1]);
+      const episode = Number(match[2]);
+      if (!Number.isSafeInteger(season) || !Number.isSafeInteger(episode)) continue;
+      if (season > latestSeason || (season === latestSeason && episode > latestEpisode)) {
+        latestSeason = season;
+        latestEpisode = episode;
+      }
+    }
+    // The watch RPC updates the checked episodes. Keep the legacy cursor only
+    // when the list is unreadable or the user has explicitly moved to a new season at episode zero.
+    if (!latestSeason || (item.episode === 0 && item.season > latestSeason)) return;
+    item.season = latestSeason;
+    item.episode = latestEpisode;
+  }
+
   function fromRow(row) {
     const title = row.title || row.titles || {};
     const metadata = title.metadata && typeof title.metadata === 'object' ? title.metadata : {};
@@ -133,6 +160,7 @@
       added: millis(row.created_at) || Date.now(),
       updated: millis(row.last_interaction_at || row.updated_at) || Date.now()
     };
+    restoreEpisodeCursor(item);
     return item;
   }
 
