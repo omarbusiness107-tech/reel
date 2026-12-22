@@ -689,14 +689,26 @@ html[data-theme="light"] .reset-confirmation::backdrop{background:rgba(25,30,45,
 .zoomable{transition:transform 160ms var(--ease-out),box-shadow 160ms ease}
 .zoomable:active{transform:scale(.97)}
 
-.rating-picker{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
-.rating-scale{display:grid;grid-template-columns:repeat(10,minmax(28px,1fr));gap:5px}
-.rating-scale button{min-width:0;height:34px;border:1px solid color-mix(in srgb,var(--rating-color) 42%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--rating-color) 8%,var(--bg2));font-weight:800;color:color-mix(in srgb,var(--rating-color) 84%,white);transition:transform 140ms var(--ease-out),background-color 160ms ease,border-color 160ms ease,color 160ms ease}
-.rating-scale button.on{background:var(--rating-color);border-color:var(--rating-color);color:#06100b}
-.rating-scale button:active{transform:scale(.93)}
-.rating-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:11px;color:var(--rating-color,var(--fg3))}
-.rating-summary strong{font-family:"Reel Display",sans-serif;font-size:29px;line-height:1}
-.rating-summary span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.rating-picker{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.rating-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rating-summary span{display:block;color:var(--fg3);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.rating-summary strong{display:block;margin-top:6px;font:600 clamp(25px,3vw,35px)/1 "Reel Display",sans-serif;letter-spacing:-.02em}
+.rating-circle{position:relative;display:grid;place-items:center;width:100px;aspect-ratio:1;flex:none}
+.rating-circle svg{position:absolute;inset:0;width:100%;height:100%;fill:none;transform:rotate(-90deg)}
+.rating-circle circle{stroke-width:7}
+.rating-circle .track{stroke:var(--line)}
+.rating-circle .progress{stroke:var(--rating-color);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--rating-offset);transition:stroke-dashoffset 320ms var(--ease-out),stroke 180ms ease}
+.rating-circle-text{display:grid;justify-items:center}
+.rating-circle-text strong{font:600 44px/.9 "Reel Display",sans-serif}
+.rating-circle-text small{margin-top:4px;color:var(--fg3);font-size:8px;font-weight:800;letter-spacing:.08em}
+.rating-scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:12px}
+.rating-scale button{display:grid;place-items:center;min-width:0;min-height:44px;border:0;border-radius:6px;background:transparent;color:var(--fg2);font-size:11px;font-weight:800}
+.rating-scale button span{display:grid;place-items:center;width:100%;height:28px;border-radius:6px;background:var(--panel2);transition:transform 200ms var(--ease-out),background-color 140ms ease}
+.rating-scale button.on span{background:var(--rating-color);color:#17191f}
+.rating-scale button.current span{transform:scaleY(1.15);box-shadow:inset 0 0 0 1px #ffffff80}
+.rating-scale button:active span{transform:scale(.91)}
+.rating-clear{display:block;margin:4px 0 0 auto;min-height:36px;padding:0 8px;color:var(--fg2);font-size:12px}
+@media(prefers-reduced-motion:reduce){.rating-circle .progress,.rating-scale button span{transition:none}}
 .is-favourite{color:#ff5d73;border-color:color-mix(in srgb,#ff5d73 44%,var(--line))!important;background:color-mix(in srgb,#ff5d73 10%,var(--panel))!important}
 .is-favourite .lucide{fill:currentColor}
 .public-score{display:inline-flex;align-items:center;gap:5px;color:var(--rating-color,var(--fg));font-weight:800}
@@ -898,7 +910,6 @@ html[dir="rtl"] .status-strip i{transform-origin:right}
   .grid.list .poster{width:68px}
   .catalog-control-deck{grid-template-columns:1fr}
   .catalog-type-filters{grid-column:1}
-  .rating-scale{grid-template-columns:repeat(5,1fr)}
   .cast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* Responsive composition: navigation, controls and sheets size to their content. */
@@ -983,7 +994,6 @@ html[dir="rtl"] .status-strip i{transform-origin:right}
   .smart-select-trigger{white-space:normal;font-size:14px;gap:6px}
   .smart-select-value{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
   .smart-select-option{min-height:44px;font-size:14px}
-  .rating-scale{grid-template-columns:repeat(5,minmax(0,1fr))}
   .rating-scale button{height:44px}
   .two,.three{grid-template-columns:repeat(2,minmax(0,1fr))}
   .detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -4303,9 +4313,13 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
 
       <div class="field">
         <label>${esc(tr('tracking.yourRating'))}</label>
-        <div class="rating-picker" id="stars" style="--rating-color:${ratingMeta(it.rating).color}">
-          <div class="rating-scale">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}" style="--rating-color:${ratingMeta(n).color}" class="${it.rating>=n?'on':''}" aria-label="Rate ${n} out of 10, ${ratingMeta(n).label}">${n}</button>`).join('')}</div>
-          <div class="rating-summary"><strong>${it.rating?it.rating+'/10':'Not rated'}</strong><span>${esc(ratingMeta(it.rating).label)}</span></div>
+        <div class="rating-picker" id="stars" style="--rating-color:${ratingMeta(it.rating).color};--rating-offset:${100-(it.rating||0)*10}">
+          <div class="rating-heading">
+            <div class="rating-summary"><span>${esc(tr('tracking.yourRating'))}</span><strong>${esc(ratingMeta(it.rating).label)}</strong></div>
+            <div class="rating-circle" aria-hidden="true"><svg viewBox="0 0 116 116"><circle class="track" cx="58" cy="58" r="48"></circle><circle class="progress" cx="58" cy="58" r="48" pathLength="100"></circle></svg><div class="rating-circle-text"><strong>${it.rating||'—'}</strong><small>OUT OF 10</small></div></div>
+          </div>
+          <div class="rating-scale" role="group" aria-label="${esc(tr('tracking.yourRating'))}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-n="${n}" style="--rating-color:${ratingMeta(n).color}" class="${it.rating>=n?'on':''} ${it.rating===n?'current':''}" aria-pressed="${it.rating===n}" aria-label="Rate ${n} out of 10, ${ratingMeta(n).label}"><span>${n}</span></button>`).join('')}</div>
+          <button type="button" class="rating-clear" ${it.rating?'':'disabled'}>Clear rating</button>
         </div>
       </div>
 
@@ -4510,14 +4524,16 @@ function wireDrawer(it, d){
   });
 
   $('#stars',d).addEventListener('click', e=>{
-    const b = e.target.closest('[data-n]'); if(!b) return;
-    const n = +b.dataset.n;
+    const b = e.target.closest('[data-n],.rating-clear'); if(!b) return;
+    const n = +b.dataset.n || 0;
     it.rating = (it.rating===n) ? 0 : n;
     const meta=ratingMeta(it.rating),picker=$('#stars',d);
     picker.style.setProperty('--rating-color',meta.color);
-    $$('.rating-scale [data-n]',d).forEach(button=>button.classList.toggle('on',it.rating>=+button.dataset.n));
-    $('.rating-summary strong',d).textContent=it.rating?`${it.rating}/10`:'Not rated';
-    $('.rating-summary span',d).textContent=meta.label;
+    picker.style.setProperty('--rating-offset',100-it.rating*10);
+    $$('.rating-scale [data-n]',d).forEach(button=>{const selected=it.rating===+button.dataset.n;button.classList.toggle('on',it.rating>=+button.dataset.n);button.classList.toggle('current',selected);button.setAttribute('aria-pressed',String(selected));});
+    $('.rating-summary strong',d).textContent=meta.label;
+    $('.rating-circle-text strong',d).textContent=it.rating||'—';
+    $('.rating-clear',d).disabled=!it.rating;
     animateControlFeedback(b);
     touch({rail:false});
   });
