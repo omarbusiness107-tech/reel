@@ -4116,7 +4116,11 @@ function syncTracker(it,d){
   const progress=core.progress(it),overview=d.querySelector('.progress-overview'),bar=d.querySelector('.show-progress-track');
   if(overview){overview.querySelector('.progress-ring').style.setProperty('--percent',progress.percent);overview.querySelector('.progress-ring span').textContent=`${progress.watched} / ${total||'—'}`;overview.querySelector('strong').textContent=continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`;}
   if(bar){bar.style.setProperty('--percent',progress.percent);bar.setAttribute('aria-valuenow',progress.percent);bar.nextElementSibling.textContent=total?`${progress.percent}%`:'—';}
-  d.querySelectorAll('[data-progress-step]').forEach(button=>{const input=d.querySelector(`[data-f="${button.dataset.progressStep}"]`);button.disabled=!input||input.disabled||(Number(button.dataset.delta)<0?Number(input.value)<=Number(input.min):Number(input.value)>=Number(input.max));});
+  d.querySelectorAll('[data-progress-step]').forEach(button=>{
+    const field=button.dataset.progressStep,delta=Number(button.dataset.delta),input=d.querySelector(`[data-f="${field}"]`);
+    const nextEpisode=field==='episode'&&delta>0&&!continuous&&core.episodeList(it).some(ep=>ep.season>Number(it.season));
+    button.disabled=!input||input.disabled||(delta<0?Number(input.value)<=Number(input.min):Number(input.value)>=Number(input.max)&&!nextEpisode);
+  });
   const season=d.querySelector('#seasonLimit'),episode=d.querySelector('#episodeLimit');
   if(season)season.textContent=bounds.maxSeason>0?tr('tracking.available',{n:bounds.available?.length||bounds.maxSeason}):tr('tracking.unknown');
   if(episode)episode.textContent=bounds.guide?continuous?tr('tracking.available',{n:total}):tr('tracking.seasonEpisodes',{n:bounds.maxEpisode||0,s:it.season||1}):tr('tracking.unknown');
@@ -4487,7 +4491,30 @@ function wireDrawer(it, d){
   };
   d.addEventListener('input',updateField);
   let progressStepQueue=Promise.resolve();
-  d.addEventListener('click',e=>{const button=e.target.closest('[data-progress-step]');if(!button)return;progressStepQueue=progressStepQueue.then(async()=>{if(!d.isConnected||openId!==it.id)return;const field=button.dataset.progressStep,input=d.querySelector(`[data-f="${field}"]`);if(!input||input.disabled)return;const position={season:d.querySelector('#trackedSeason')?.value||it.season,episode:d.querySelector('#trackedEpisode')?.value||0};position[field]=Math.max(Number(input.min),Math.min(Number(input.max),Number(input.value)+Number(button.dataset.delta)));const changed=await applyEpisodeCursor(it,position);if(!d.isConnected||openId!==it.id)return;syncTracker(it,d);syncEpisodeExplorer(it,d);syncAutomaticProgress(it,d);$$('#statusSeg [data-status]',d).forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.status===it.status)));if(!changed)d.querySelector('#trackingFeedback').textContent=tr('tracking.saveError');});});
+  d.addEventListener('click',e=>{
+    const button=e.target.closest('[data-progress-step]');if(!button)return;
+    progressStepQueue=progressStepQueue.then(async()=>{
+      if(!d.isConnected||openId!==it.id)return;
+      const field=button.dataset.progressStep,delta=Number(button.dataset.delta),input=d.querySelector(`[data-f="${field}"]`);
+      if(!input||input.disabled)return;
+      const position={season:Number(d.querySelector('#trackedSeason')?.value||it.season),episode:Number(d.querySelector('#trackedEpisode')?.value||0)};
+      const episodes=window.ReelTrackingCore.episodeList(it);
+      if(field==='season'&&delta>0){
+        const next=episodes.find(ep=>ep.season>position.season);
+        if(!next)return;
+        position.season=next.season;position.episode=0;
+      }else if(field==='episode'&&delta>0&&!window.ReelTrackingCore.continuousAnime(it)&&position.episode>=Number(input.max)){
+        const next=episodes.find(ep=>ep.season>position.season);
+        if(!next)return;
+        position.season=next.season;position.episode=next.number;
+      }else position[field]=Math.max(Number(input.min),Math.min(Number(input.max),Number(input.value)+delta));
+      const changed=await applyEpisodeCursor(it,position);
+      if(!d.isConnected||openId!==it.id)return;
+      syncTracker(it,d);syncEpisodeExplorer(it,d);syncAutomaticProgress(it,d);
+      $$('#statusSeg [data-status]',d).forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.status===it.status)));
+      if(!changed)d.querySelector('#trackingFeedback').textContent=tr('tracking.saveError');
+    });
+  });
   d.addEventListener('change',async e=>{
     if(isEpisodic(it)&&e.target.matches('[data-f="season"],[data-f="episode"]')){
       const position={season:d.querySelector('#trackedSeason')?.value||it.season,episode:d.querySelector('#trackedEpisode')?.value||0};
