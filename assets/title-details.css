@@ -31,6 +31,7 @@
 #drawer .detail-banner-frame {
   position: absolute;
   inset: 0;
+  aspect-ratio: auto;
   background: transparent;
 }
 #drawer .detail-landscape { background: transparent; }
@@ -39,7 +40,14 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, var(--bg) 4%, color-mix(in srgb, var(--bg) 89%, transparent) 48%, transparent 100%);
+  background: linear-gradient(
+    to bottom,
+    transparent 12%,
+    color-mix(in srgb, var(--bg) 42%, transparent) 45%,
+    color-mix(in srgb, var(--bg) 82%, transparent) 70%,
+    var(--bg) 96%
+  );
+  pointer-events: none;
 }
 #drawer .detail-banner-message { z-index: 2; }
 #drawer .detail-hero .front, #drawer .detail-hero .catalog-detail-hero {
