@@ -55,6 +55,32 @@
   #drawer .detail-opening > .sheet-head,
   #drawer .detail-opening:has([data-banner-state="ready"]) > .sheet-head { background: var(--bg); }
 }
+#drawer .sheet-head :is(.detail-back, #favBtn),
+#drawer .detail-opening:has([data-banner-state="ready"]) > .sheet-head :is(.detail-back, #favBtn) {
+  color: #fff;
+  background: #11151eeb;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0005;
+}
+#drawer .sheet-head :is(.detail-back, #favBtn):hover,
+#drawer .detail-opening:has([data-banner-state="ready"]) > .sheet-head :is(.detail-back, #favBtn):hover {
+  color: #fff;
+  background: #293142;
+  border-color: transparent;
+}
+#drawer .sheet-head #favBtn.is-favourite {
+  color: #ff7d8e;
+  background: #11151eeb !important;
+  border-color: transparent !important;
+}
+#drawer .sheet-head #favBtn.is-favourite:hover {
+  background: #293142 !important;
+}
+#drawer .sheet-head :is(.detail-back, #favBtn):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
 #drawer .detail-opening:has([data-banner-state="ready"])::before {
   content: "";
   position: absolute;
