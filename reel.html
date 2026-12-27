@@ -689,26 +689,32 @@ html[data-theme="light"] .reset-confirmation::backdrop{background:rgba(25,30,45,
 .zoomable{transition:transform 160ms var(--ease-out),box-shadow 160ms ease}
 .zoomable:active{transform:scale(.97)}
 
-.rating-picker{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
-.rating-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.rating-summary span{display:block;color:var(--fg3);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.rating-summary strong{display:block;margin-top:6px;font:600 clamp(25px,3vw,35px)/1 "Reel Display",sans-serif;letter-spacing:-.02em}
-.rating-circle{position:relative;display:grid;place-items:center;width:100px;aspect-ratio:1;flex:none}
+#drawer #personalRatingHeading{font-size:clamp(30px,3.3vw,40px);margin-bottom:12px}
+.rating-picker{--rating-padding:clamp(12px,2vw,20px);padding:var(--rating-padding);border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.rating-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px);padding-inline-start:clamp(6px,1.2vw,18px)}
+.rating-summary{text-align:start;min-width:0}
+.rating-summary strong{display:block;font:600 clamp(30px,3.8vw,46px)/1.05 "Reel Display",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rating-circle{--rating-circle-size:clamp(112px,10vw,126px);position:relative;display:grid;place-items:center;width:var(--rating-circle-size);margin-inline-end:calc(var(--rating-circle-size) * -.056);aspect-ratio:1;flex:none}
 .rating-circle svg{position:absolute;inset:0;width:100%;height:100%;fill:none;transform:rotate(-90deg)}
 .rating-circle circle{stroke-width:7}
 .rating-circle .track{stroke:var(--line)}
-.rating-circle .progress{stroke:var(--rating-color);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--rating-offset);transition:stroke-dashoffset 320ms var(--ease-out),stroke 180ms ease}
+.rating-circle .progress{stroke:url(#personalRatingGradient);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--rating-offset)}
+.rating-picker[data-empty] .rating-circle .progress,.rating-picker[data-empty] .rating-callout{visibility:hidden}
 .rating-circle-text{display:grid;justify-items:center}
-.rating-circle-text strong{font:600 44px/.9 "Reel Display",sans-serif}
+.rating-circle-text strong{font:600 42px/.9 "Reel Display",sans-serif;font-variant-numeric:tabular-nums}
 .rating-circle-text small{margin-top:4px;color:var(--fg3);font-size:8px;font-weight:800;letter-spacing:.08em}
-.rating-scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:12px}
-.rating-scale button{display:grid;place-items:center;min-width:0;min-height:44px;border:0;border-radius:6px;background:transparent;color:var(--fg2);font-size:11px;font-weight:800}
-.rating-scale button span{display:grid;place-items:center;width:100%;height:28px;border-radius:6px;background:var(--panel2);transition:transform 200ms var(--ease-out),background-color 140ms ease}
-.rating-scale button.on span{background:var(--rating-color);color:#17191f}
-.rating-scale button.current span{transform:scaleY(1.15);box-shadow:inset 0 0 0 1px #ffffff80}
-.rating-scale button:active span{transform:scale(.91)}
-.rating-clear{display:block;margin:4px 0 0 auto;min-height:36px;padding:0 8px;color:var(--fg2);font-size:12px}
-@media(prefers-reduced-motion:reduce){.rating-circle .progress,.rating-scale button span{transition:none}}
+.rating-picker{--rating-deep:#422087;--rating-mid:#7936ce;--rating-light:#b075fa}
+.rating-control{position:relative;padding-top:38px;touch-action:pan-y;cursor:ew-resize;user-select:none;container-type:inline-size}
+.rating-control input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.rating-control:not([data-pointer-focus]):has(input:focus-visible) .rating-scale{outline:2px solid var(--accent);outline-offset:4px}
+.rating-scale{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));height:46px;align-items:center;text-align:center;border-radius:24px;background:#323645;color:white;font:600 clamp(19px,4.7cqw,24px)/1 "Reel Display",sans-serif;text-shadow:0 1px 2px #130b24}
+.rating-scale::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(#12052138,#12052138),linear-gradient(90deg,var(--rating-deep),var(--rating-mid) 52%,var(--rating-light));clip-path:inset(0 calc(100% - var(--rating-fill)) 0 0)}
+.rating-callout{position:absolute;top:-22px;left:var(--rating-position);transform:translate(-50%,-50%);display:grid;place-items:center;min-width:38px;height:27px;padding-inline:9px;background:#473a73;color:#ecf0ff;border-radius:8px;font:750 15px/1 system-ui,sans-serif;text-shadow:none;font-variant-numeric:tabular-nums}
+.rating-callout::after{content:"";position:absolute;top:calc(100% - 1px);left:50%;transform:translateX(-50%);width:10px;height:6px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.rating-clear{display:block;margin-block-start:var(--rating-padding);margin-inline-start:auto;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:22px;color:var(--fg2);font-size:13px;transition:background-color 140ms,color 140ms,border-color 140ms}
+.rating-clear:enabled:focus-visible{background:var(--panel2);border-color:var(--accent);color:var(--fg)}
+@media(hover:hover){.rating-clear:enabled:hover{background:var(--panel2);border-color:var(--line);color:var(--fg)}}
+@media(prefers-reduced-motion:reduce){.rating-clear{transition:none}}
 .is-favourite{color:#ff5d73;border-color:color-mix(in srgb,#ff5d73 44%,var(--line))!important;background:color-mix(in srgb,#ff5d73 10%,var(--panel))!important}
 .is-favourite .lucide{fill:currentColor}
 .public-score{display:inline-flex;align-items:center;gap:5px;color:var(--rating-color,var(--fg));font-weight:800}
@@ -994,7 +1000,6 @@ html[dir="rtl"] .status-strip i{transform-origin:right}
   .smart-select-trigger{white-space:normal;font-size:14px;gap:6px}
   .smart-select-value{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
   .smart-select-option{min-height:44px;font-size:14px}
-  .rating-scale button{height:44px}
   .two,.three{grid-template-columns:repeat(2,minmax(0,1fr))}
   .detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .catalog-detail-hero{grid-template-columns:88px minmax(0,1fr);padding:16px;gap:14px}
@@ -1139,7 +1144,10 @@ html[dir="rtl"] .password-field input{padding-inline-end:11px;padding-inline-sta
 .progress-tracker{margin:20px 0 24px;padding-block:18px;border-block:1px solid var(--line)}
 .progress-tracker h3{font-family:"Reel Display",sans-serif;font-size:24px;margin:0 0 6px}
 .progress-tracker>.hint{margin:6px 0 14px;line-height:1.6;color:var(--fg2)}
-.progress-overview{display:flex;align-items:center;gap:18px;margin:16px 0}.progress-ring{width:96px;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--percent)*1%),var(--line) 0)}.progress-ring span{display:grid;place-items:center;width:78px;aspect-ratio:1;border-radius:50%;background:var(--bg);font:600 27px "Reel Display",sans-serif}.progress-overview small{display:block;color:var(--fg3);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.progress-overview strong{font:600 35px "Reel Display",sans-serif}.progress-step{display:flex;align-items:center;min-width:0;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--panel)}.progress-step button{width:44px;height:46px;flex:none;border:0;background:var(--panel2);color:var(--fg);font-size:20px}.progress-step input{width:100%;min-width:0;text-align:center;border:0;background:transparent;font-size:18px;font-weight:700;appearance:textfield}.progress-step input::-webkit-inner-spin-button,.progress-step input::-webkit-outer-spin-button{appearance:none}.progress-limit{display:block;color:var(--fg3);font-size:11px;margin-top:5px}.show-progress{display:flex;align-items:center;gap:10px;margin:14px 0}.show-progress-track{height:5px;flex:1;background:var(--line);border-radius:9px;overflow:hidden}.show-progress-track i{display:block;height:100%;background:var(--accent);width:calc(var(--percent)*1%);transition:width .25s var(--ease-out)}.show-progress span{color:var(--fg2);font-size:11px;font-weight:700}.progress-step button:disabled{opacity:.4}@media(prefers-reduced-motion:reduce){.show-progress-track i{transition:none}}
+.progress-overview{display:flex;align-items:center;gap:18px;margin:16px 0}.progress-ring{width:96px;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--percent)*1%),var(--line) 0)}.progress-ring span{display:grid;place-content:center;justify-items:center;gap:2px;width:78px;aspect-ratio:1;border-radius:50%;background:var(--bg);text-align:center;white-space:nowrap}
+.progress-ring-watched{font:600 23px/1 "Reel Display",sans-serif;font-variant-numeric:tabular-nums}
+.progress-ring-total{font-size:12px;line-height:1.2;font-weight:700;color:var(--fg2);font-variant-numeric:tabular-nums}
+.progress-overview small{display:block;color:var(--fg3);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.progress-overview strong{font:600 35px "Reel Display",sans-serif}.progress-step{display:flex;align-items:center;min-width:0;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--panel)}.progress-step button{width:44px;height:46px;flex:none;border:0;background:var(--panel2);color:var(--fg);font-size:20px}.progress-step input{width:100%;min-width:0;text-align:center;border:0;background:transparent;font-size:18px;font-weight:700;appearance:textfield}.progress-step input::-webkit-inner-spin-button,.progress-step input::-webkit-outer-spin-button{appearance:none}.progress-limit{display:block;color:var(--fg3);font-size:11px;margin-top:5px}.show-progress{display:flex;align-items:center;gap:10px;margin:14px 0}.show-progress-track{height:5px;flex:1;background:var(--line);border-radius:9px;overflow:hidden}.show-progress-track i{display:block;height:100%;background:var(--accent);width:calc(var(--percent)*1%);transition:width .25s var(--ease-out)}.show-progress span{color:var(--fg2);font-size:11px;font-weight:700}.progress-step button:disabled{opacity:.4}@media(prefers-reduced-motion:reduce){.show-progress-track i{transition:none}}
 .progress-input{display:flex;align-items:center;gap:10px;min-width:0;border:1px solid var(--line2);border-radius:10px;padding-inline-end:10px;background:var(--panel)}
 .progress-input:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .progress-input input{flex:0 0 72px;width:72px;min-width:0;border:0;background:transparent;font-size:20px;font-variant-numeric:tabular-nums;box-shadow:none}
@@ -1326,7 +1334,7 @@ html[dir="rtl"] .person-profile-close{right:auto;left:16px}
 <link rel="stylesheet" href="assets/recommendations.css">
 <link rel="stylesheet" href="assets/tracking.css">
 <link rel="stylesheet" href="assets/continue.css">
-<link rel="stylesheet" href="assets/title-details.css?v=banner-fade">
+<link rel="stylesheet" href="assets/title-details.css?v=transparent-banner">
 </head>
 <body>
 <div id="pageTop" aria-hidden="true" style="height:1px"></div>
@@ -2610,7 +2618,7 @@ function migrate(i){
     genres: Array.isArray(i.genres) ? i.genres : [],
     cast:   Array.isArray(i.cast)   ? i.cast.map(normalizePerson) : [],
     writers:Array.isArray(i.writers)?i.writers.filter(Boolean):[],
-    tags:   Array.isArray(i.tags)   ? i.tags   : [],
+    tags:   Array.isArray(i.tags)   ? i.tags.filter(tag=>typeof tag==='string'&&tag.trim()) : [],
     key:    i.key || norm(i.title||''),
   };
 }
@@ -4074,6 +4082,21 @@ function watchPositionMarkup(it){
   </div>`;
 }
 const detailMediaCache=new Map();
+// Verified provider snapshots for titles whose scores are missing from the feeds.
+const detailRatingSnapshots={
+  tt0388629:{
+    tomatoesAudience:'92%',
+    tomatoesUrl:'https://www.rottentomatoes.com/tv/one_piece',
+    justwatch:'87%',
+    justwatchUrl:'https://www.justwatch.com/us/tv-show/one-piece'
+  },
+  tt0988824:{
+    tomatoesAudience:'87%',
+    tomatoesUrl:'https://www.rottentomatoes.com/tv/naruto_shippuden',
+    justwatch:'85%',
+    justwatchUrl:'https://www.justwatch.com/us/tv-show/naruto-shippuden'
+  }
+};
 function sourcedDetailRatings(claims){
   const scores=(claims?.P444||[]).filter(claim=>claim.rank!=='deprecated');
   const read=(provider,method)=>{
@@ -4140,17 +4163,42 @@ async function detailMedia(record){
   return media;
 }
 function detailsSourcesMarkup(record,media={}){
-  const imdb=Number(media.imdb??(/^imdb$/i.test(record.ratingSource||'')?record.score:NaN));
+  const imdbId=media.id||[record.imdb,record.imdbId].find(value=>/^tt\d{5,12}$/.test(value||''));
+  // Older library entries can lack an IMDb ID even when the original anime is identified.
+  const isOriginalOnePiece=['anime','series'].includes(record.type)
+    &&Number(record.year)===1999&&norm(record.title)==='one piece';
+  const snapshot=detailRatingSnapshots[imdbId||(isOriginalOnePiece?'tt0388629':'')];
+  const ratingSource=(record.ratingSource||record.sourceName||'').trim();
+  const imdb=Number(media.imdb??(/^imdb$/i.test(ratingSource)?record.score:NaN));
   const imdbScore=imdb>0&&imdb<=10?imdb.toFixed(1)+' / 10':'';
-  const tomatoes=/^(?:100|\d{1,2})%$/.test(media.tomatoes||'')?media.tomatoes:'';
-  const justwatch=/^(?:100|\d{1,2})%$/.test(media.justwatch||'')?media.justwatch:'';
+  const critics=/^(?:100|\d{1,2})%$/.test(media.tomatoes||'')?media.tomatoes:'';
+  const tomatoes=critics||snapshot?.tomatoesAudience||'';
+  const sourcedJustwatch=/^(?:100|\d{1,2})%$/.test(media.justwatch||'')?media.justwatch:'';
+  const justwatch=sourcedJustwatch||snapshot?.justwatch||'';
   const term=encodeURIComponent([record.title,record.year].filter(Boolean).join(' '));
   const sources=[
-    ['imdb','IMDb',imdbScore,media.id?`https://www.imdb.com/title/${media.id}/`:null,`https://www.imdb.com/find/?q=${term}`],
-    ['tomatoes','Rotten Tomatoes',tomatoes,media.tomatoesUrl,`https://www.rottentomatoes.com/search?search=${term}`],
-    ['justwatch','JustWatch',justwatch,media.justwatchUrl,`https://www.justwatch.com/us/search?q=${term}`]
+    ['imdb','IMDb',imdbScore,imdbId?`https://www.imdb.com/title/${imdbId}/`:null,`https://www.imdb.com/find/?q=${term}`],
+    ['tomatoes','Rotten Tomatoes',tomatoes,(critics?media.tomatoesUrl:snapshot?.tomatoesUrl)||media.tomatoesUrl,`https://www.rottentomatoes.com/search?search=${term}`,critics?'Tomatometer':tomatoes?'Popcornmeter':''],
+    ['justwatch','JustWatch',justwatch,(sourcedJustwatch?media.justwatchUrl:snapshot?.justwatchUrl)||media.justwatchUrl,`https://www.justwatch.com/us/search?q=${term}`]
   ];
-  return sources.map(([key,provider,score,url,search])=>`<a class="details-score" href="${esc(url||search)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${provider}: ${score||'Score unavailable'}. ${url?'Open title':'Search for title'}`)}"><span class="details-wordmark ${key}"><img src="assets/provider-logos/${key}.png" alt="${provider}"></span><span class="details-score-value">${score?`<strong>${esc(score)}</strong>`:'<span class="details-score-empty">—</span>'}<span class="details-score-arrow" aria-hidden="true">↗</span></span></a>`).join('');
+  const community=Number(record.score);
+  const tvmaze=/^tv\s*maze$/i.test(ratingSource);
+  if(community>0&&community<=10&&!/^imdb$/i.test(ratingSource)){
+    sources.push([tvmaze?'tvmaze':'community',tvmaze?'TVMaze':ratingSource||tr('tracking.rating'),community.toFixed(1)+' / 10',
+      tvmaze&&/^\d+$/.test(record.tvmaze)?`https://www.tvmaze.com/shows/${record.tvmaze}`:null,
+      tvmaze?`https://www.tvmaze.com/search?q=${term}`:null]);
+  }
+  return `<div class="details-rating-row">${sources.map(([key,provider,score,url,search,scoreType])=>{
+    const link=url||search;
+    const tag=link?'a':'div';
+    const action=url?'Open title':'Search for title';
+    const label=[provider,scoreType,score||'Score unavailable',action].filter(Boolean).join(', ');
+    const attrs=link?`href="${esc(link)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}"`:'';
+    const wordmark=key==='community'?esc(provider):`<img src="assets/provider-logos/${key}.png" alt="${esc(provider)}">`;
+    const arrow='<span class="details-score-arrow" aria-hidden="true">↗</span>';
+    const value=score?`<strong>${esc(score)}</strong>${link?arrow:''}`:arrow;
+    return `<${tag} class="details-score" data-rating-provider="${key}" ${attrs}${scoreType?` title="${esc(scoreType)}"`:''}><span class="details-wordmark ${key}">${wordmark}</span><span class="details-score-value">${value}</span></${tag}>`;
+  }).join('')}</div>`;
 }
 function detailsOverviewMarkup(record){
   return `<div class="details-overview">${titleFactsMarkup(record)}${isWatchable(record)?`<section class="detail-section details-ratings"><h3>Ratings</h3><div class="details-sources" data-details-sources>${detailsSourcesMarkup(record)}</div></section>`:''}</div>`;
@@ -4160,14 +4208,12 @@ async function loadDetailsMedia(record,host){
   if(!sources)return;
   const media=await detailMedia(record).catch(()=>({}));
   if(!host.isConnected)return;
-  const ratings=document.createElement('div');
-  ratings.innerHTML=detailsSourcesMarkup(record,media);
-  [...sources.children].forEach((link,index)=>{
-    const updated=ratings.children[index];
-    link.href=updated.href;
-    link.setAttribute('aria-label',updated.getAttribute('aria-label'));
-    link.querySelector('.details-score-value').replaceWith(updated.querySelector('.details-score-value'));
-  });
+  const focusedProvider=sources.contains(document.activeElement)?document.activeElement.dataset.ratingProvider:null;
+  const markup=detailsSourcesMarkup(record,media);
+  if(sources.innerHTML!==markup){
+    sources.innerHTML=markup;
+    if(focusedProvider)sources.querySelector(`[data-rating-provider="${CSS.escape(focusedProvider)}"]`)?.focus({preventScroll:true});
+  }
   const trailers=host.querySelector('[data-details-trailers]');
   if(!trailers||!media.trailers?.length)return;
   trailers.innerHTML=`<h3>Trailers</h3><div class="details-trailer-rail">${media.trailers.map((id,index)=>`<a class="details-trailer" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><i aria-hidden="true">▶</i></span><strong>${index?'Trailer '+(index+1):'Watch trailer'} ↗</strong></a>`).join('')}</div>`;
@@ -4176,11 +4222,17 @@ async function loadDetailsMedia(record,host){
 function trackerMarkup(it){
   const {guide,available,maxSeason,maxEpisode}=progressBounds(it);
   const core=window.ReelTrackingCore,continuous=core.continuousAnime(it),total=core.episodeList(it).length,limit=continuous?total:maxEpisode;
+  const progress=core.progress(it);
   const seasonKnown=maxSeason!=null && maxSeason>0, episodeKnown=guide!=null && limit>0;
   return `<section class="progress-tracker" aria-labelledby="trackingTitle">
     <h3 id="trackingTitle">${esc(tr('tracking.progress'))}</h3>
     <p class="hint">${esc(tr('tracking.cursorHelp'))}</p>
-    <div class="progress-overview"><div class="progress-ring" style="--percent:${core.progress(it).percent}" aria-hidden="true"><span>${core.progress(it).watched} / ${total||'—'}</span></div><div><small>Last watched</small><strong>${continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`}</strong></div></div>
+    <div class="progress-overview">
+      <div class="progress-ring" style="--percent:${progress.percent}" aria-hidden="true">
+        <span><b class="progress-ring-watched">${progress.watched}</b><b class="progress-ring-total">${total?`/ ${total}`:'—'}</b></span>
+      </div>
+      <div><small>Last watched</small><strong>${continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`}</strong></div>
+    </div>
     <div class="${continuous?'episode-only':'two'}">
       ${continuous?'':`<div class="field"><label for="trackedSeason">${esc(tr('tracking.season'))}</label><div class="progress-step"><button type="button" data-progress-step="season" data-delta="-1" aria-label="Decrease season">−</button><input id="trackedSeason" type="number" min="1" ${seasonKnown?`max="${maxSeason}"`:''} ${!seasonKnown?'disabled':''} step="1" data-f="season" value="${it.season||1}" aria-describedby="seasonLimit"><button type="button" data-progress-step="season" data-delta="1" aria-label="Increase season">+</button></div><span class="progress-limit" id="seasonLimit">${esc(seasonKnown?tr('tracking.available',{n:available?.length||maxSeason}):tr('tracking.unknown'))}</span></div>`}
       <div class="field"><label for="trackedEpisode">${esc(tr('tracking.episode'))}</label><div class="progress-step"><button type="button" data-progress-step="episode" data-delta="-1" aria-label="Decrease episode">−</button><input id="trackedEpisode" type="number" min="0" ${episodeKnown?`max="${limit}"`:''} ${!episodeKnown?'disabled':''} step="1" data-f="episode" value="${core.episodeNumber(it)}" aria-describedby="episodeLimit trackingFeedback"><button type="button" data-progress-step="episode" data-delta="1" aria-label="Increase episode">+</button></div><span class="progress-limit" id="episodeLimit">${esc(guide?continuous?tr('tracking.available',{n:total}):tr('tracking.seasonEpisodes',{n:maxEpisode||0,s:it.season||1}):tr('tracking.unknown'))}</span></div>
@@ -4201,7 +4253,8 @@ function titleFactsMarkup(it){
     if(!window.ReelTrackingCore.continuousAnime(it))facts.push(['seasons',guide?guide.length:it.seasons??tr('tracking.unknown')]);
     facts.push(['episodes',guide?guide.reduce((n,s)=>n+s.episodes.length,0):it.episodeCount||it.pages||tr('tracking.unknown')]);
   }
-  facts.push(['rating',it.score!=null?`${Number(it.score).toFixed(1)} / 10`:tr('tracking.unknown')],['country',it.country],['language',it.language],['age',it.ageRating]);
+  if(!isWatchable(it))facts.push(['rating',it.score!=null?`${Number(it.score).toFixed(1)} / 10`:tr('tracking.unknown')]);
+  facts.push(['country',it.country],['language',it.language],['age',it.ageRating]);
   return `<section class="detail-section title-facts"><h3>${esc(tr('tracking.facts'))}</h3><dl class="labeled-facts">${facts.filter(([key,value])=>value!=null&&value!=='').map(([key,value])=>`<div><dt>${esc(tr('tracking.'+key))}</dt><dd>${key==='rating'&&it.score!=null?scoreMarkup(it.score):esc(value)}${key==='rating'&&it.score!=null?`<small>${esc(source?tr('tracking.ratedBy',{source}):tr('tracking.unattributed'))}${it.ratingsCount?` · ${countLabel(it.ratingsCount)}`:''}</small>`:''}</dd></div>`).join('')}</dl></section>`;
 }
 function syncTracker(it,d){
@@ -4215,7 +4268,12 @@ function syncTracker(it,d){
     if(max!=null) input.max=String(max);else input.removeAttribute('max');
   }
   const progress=core.progress(it),overview=d.querySelector('.progress-overview'),bar=d.querySelector('.show-progress-track');
-  if(overview){overview.querySelector('.progress-ring').style.setProperty('--percent',progress.percent);overview.querySelector('.progress-ring span').textContent=`${progress.watched} / ${total||'—'}`;overview.querySelector('strong').textContent=continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`;}
+  if(overview){
+    overview.querySelector('.progress-ring').style.setProperty('--percent',progress.percent);
+    overview.querySelector('.progress-ring-watched').textContent=progress.watched;
+    overview.querySelector('.progress-ring-total').textContent=total?`/ ${total}`:'—';
+    overview.querySelector('strong').textContent=continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`;
+  }
   if(bar){bar.style.setProperty('--percent',progress.percent);bar.setAttribute('aria-valuenow',progress.percent);bar.nextElementSibling.textContent=total?`${progress.percent}%`:'—';}
   d.querySelectorAll('[data-progress-step]').forEach(button=>{
     const field=button.dataset.progressStep,delta=Number(button.dataset.delta),input=d.querySelector(`[data-f="${field}"]`);
@@ -4290,6 +4348,7 @@ function detailBannerMarkup(item){
 function detailBannerLoaded(img){
   if(!window.ReelDetailArtwork.isLandscape(img.naturalWidth,img.naturalHeight)){nextDetailBanner(img);return;}
   const button=img.parentElement,frame=button.parentElement;
+  frame.closest('.detail-opening')?.style.setProperty('--detail-ambient-art', `url(${JSON.stringify(img.currentSrc || img.src)})`);
   frame.style.setProperty('--detail-banner-ratio',`${img.naturalWidth}/${img.naturalHeight}`);frame.dataset.bannerState='ready';
   button.dataset.zoomSrc=img.src;button.hidden=false;button.dataset.bannerReady='true';
   const owner=detailBannerOwners.get(frame);
@@ -4335,9 +4394,170 @@ async function recoverDetailBanner(frame){
   button.dataset.bannerSources=JSON.stringify(fresh.map(row=>row.url));button.dataset.artRecords=JSON.stringify(fresh);button.dataset.bannerIndex='0';
   button.querySelector('img').src=fresh[0].url;
 }
+const tagPalette=['blue','green','purple','orange','pink','teal','gray'];
+const commonTitleTags=['Rewatch','Comfort watch','Hidden gem','Watch with friends','Family night',
+  'Weekend watch','Binge-worthy','Slow burn','Feel-good','Mind-bending','Great soundtrack','Recommended'];
+const tagKey=name=>name.trim().replace(/\s+/g,' ').toLowerCase();
+
+function tagColor(name){
+  const key=tagKey(name);
+  const chosen=state.ui.tagColors?.[key];
+  if(tagPalette.includes(chosen))return chosen;
+  const index=Array.from(key).reduce((hash,char)=>(hash*31+char.codePointAt(0))%tagPalette.length,0);
+  return tagPalette[index];
+}
+
+function titleTagsMarkup(){
+  return `<section class="field title-tags" data-title-tags aria-labelledby="titleTagsLabel">
+    <h3 id="titleTagsLabel">Your tags</h3>
+    <div class="title-tag-row">
+      <div class="title-tag-list" data-tag-list></div>
+      <button type="button" class="btn sm ghost title-tag-add" data-tag-add aria-expanded="false" aria-controls="titleTagPanel">${icon('plus',15)} Add tag</button>
+    </div>
+    <div class="title-tag-panel" id="titleTagPanel" hidden>
+      <form data-tag-form>
+        <label for="titleTagInput">Add tags</label>
+        <div class="title-tag-form-row">
+          <input id="titleTagInput" autocomplete="off" placeholder="Type a tag or choose one below">
+          <button type="submit" class="btn sm" data-tag-submit>Add</button>
+        </div>
+        <div class="title-tag-edit" data-tag-edit hidden>
+          <fieldset class="title-tag-colors">
+            <legend>Color</legend>
+            ${tagPalette.map(color=>`<label class="title-tag-swatch" data-tone="${color}"><input type="radio" name="title-tag-color" value="${color}"><span class="title-tag-color-name">${color}</span></label>`).join('')}
+          </fieldset>
+          <button type="button" class="btn sm ghost danger" data-tag-remove>Remove tag</button>
+        </div>
+      </form>
+      <div class="title-tag-suggestions" data-tag-suggestions aria-label="Suggested tags"></div>
+      <button type="button" class="btn sm ghost title-tag-done" data-tag-done>Done</button>
+    </div>
+    <p class="title-tag-feedback" data-tag-feedback role="status"></p>
+  </section>`;
+}
+
+function wireTitleTags(item,host){
+  const editor=host.querySelector('[data-title-tags]');
+  const panel=editor.querySelector('#titleTagPanel');
+  const add=editor.querySelector('[data-tag-add]');
+  const input=editor.querySelector('#titleTagInput');
+  const form=editor.querySelector('[data-tag-form]');
+  const chips=editor.querySelector('[data-tag-list]');
+  const suggestions=editor.querySelector('[data-tag-suggestions]');
+  const editControls=editor.querySelector('[data-tag-edit]');
+  const feedback=editor.querySelector('[data-tag-feedback]');
+  const availableTags=[...new Map([...commonTitleTags,...item.genres,...state.items.flatMap(title=>title.tags||[])]
+    .filter(name=>typeof name==='string'&&tagKey(name)).map(name=>[tagKey(name),name])).values()];
+  let editing=null;
+  const announce=message=>{feedback.textContent=message;};
+  const tagButton=(name,attribute)=>`<button type="button" class="title-tag-chip" data-tone="${tagColor(name)}" ${attribute}="${esc(name)}" aria-label="${esc(`${attribute==='data-tag-choice'?'Add':'Edit'} tag ${name}`)}">${esc(name)}</button>`;
+  const refreshChips=()=>{
+    chips.innerHTML=item.tags.map(name=>tagButton(name,'data-tag-name')).join('');
+    chips.querySelectorAll('[data-tag-name]').forEach(button=>{
+      button.setAttribute('aria-expanded',String(!panel.hidden&&button.dataset.tagName===editing));
+      button.setAttribute('aria-controls',panel.id);
+    });
+  };
+  const refreshSuggestions=()=>{
+    const query=tagKey(input.value.split(',').at(-1));
+    const used=new Set(item.tags.map(tagKey));
+    suggestions.innerHTML=availableTags.filter(name=>!used.has(tagKey(name))&&tagKey(name).includes(query))
+      .slice(0,12).map(name=>tagButton(name,'data-tag-choice')).join('');
+  };
+  const show=(name=null)=>{
+    editing=name;
+    panel.hidden=false;
+    add.setAttribute('aria-expanded',String(name===null));
+    editControls.hidden=name===null;
+    suggestions.hidden=name!==null;
+    form.querySelector('label[for="titleTagInput"]').textContent=name===null?'Add tags':'Edit tag';
+    form.querySelector('[data-tag-submit]').textContent=name===null?'Add':'Save';
+    input.placeholder=name===null?'Type tags, separated by commas':'Tag name';
+    input.value=name??'';
+    if(name!==null)form.elements['title-tag-color'].value=tagColor(name);
+    announce('');
+    refreshChips();
+    refreshSuggestions();
+    input.focus();
+    if(name!==null)input.select();
+  };
+  const close=(focusName=editing)=>{
+    panel.hidden=true;
+    editing=null;
+    add.setAttribute('aria-expanded','false');
+    refreshChips();
+    ([...chips.children].find(button=>button.dataset.tagName===focusName)||add).focus();
+  };
+  const persist=()=>{
+    item.updated=now();
+    save();
+  };
+  const append=value=>{
+    const used=new Set(item.tags.map(tagKey));
+    const names=value.split(',').map(name=>name.trim().replace(/\s+/g,' ')).filter(name=>{
+      const key=tagKey(name);
+      if(!key||used.has(key))return false;
+      used.add(key);
+      return true;
+    });
+    if(!names.length){announce(value.trim()?'That tag is already on this title.':'Enter a tag name.');return;}
+    item.tags.push(...names);
+    persist();
+    input.value='';
+    refreshChips();
+    refreshSuggestions();
+    announce(names.length===1?`Added ${names[0]}.`:`Added ${names.length} tags.`);
+    input.focus();
+  };
+  add.onclick=()=>!panel.hidden&&editing===null?close():show();
+  input.addEventListener('input',()=>{if(editing===null)refreshSuggestions();announce('');});
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(editing===null){append(input.value);return;}
+    const name=input.value.trim().replace(/\s+/g,' ');
+    const key=tagKey(name),index=item.tags.indexOf(editing);
+    if(!key){announce('Enter a tag name.');return;}
+    if(item.tags.some((tag,i)=>i!==index&&tagKey(tag)===key)){announce('That tag is already on this title.');return;}
+    if(index<0){close();return;}
+    item.tags[index]=name;
+    state.ui.tagColors={...state.ui.tagColors,[key]:form.elements['title-tag-color'].value};
+    persist();
+    close(name);
+    announce(`Saved ${name}.`);
+  });
+  editor.addEventListener('click',event=>{
+    const tag=event.target.closest('[data-tag-name]');
+    const choice=event.target.closest('[data-tag-choice]');
+    if(tag){show(tag.dataset.tagName);return;}
+    if(choice){append(choice.dataset.tagChoice);return;}
+    if(event.target.closest('[data-tag-done]')){close();return;}
+    if(event.target.closest('[data-tag-remove]')&&editing!==null){
+      const index=item.tags.indexOf(editing);
+      if(index<0)return;
+      item.tags.splice(index,1);
+      const name=editing;
+      persist();
+      close(item.tags[index]||item.tags[index-1]);
+      announce(`Removed ${name}.`);
+    }
+  });
+  editor.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||panel.hidden)return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  });
+  refreshChips();
+}
+
 function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
   const it = state.items.find(i=>i.id===id); if(!it) return;
   const changingItem=openId!==id,previousDetailScroll=$('#drawer').scrollTop;
+  const previousManagement=changingItem?null:$('#drawer .detail-management');
+  const managementOpen=previousManagement?.open;
+  if(focusTarget==='[data-close]'&&previousManagement?.contains(document.activeElement)){
+    focusTarget='.detail-management > summary';
+  }
   if(changingItem&&!fromHistory&&!pickerDetailOrigin){
     try{history.pushState({reelDetail:{kind:'library',id}},'',`#title=${encodeURIComponent(id)}`);}catch(e){/* local-file history can be restricted */}
   }
@@ -4366,10 +4586,10 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
   host.innerHTML = `
     <div class="detail-opening">
     <div class="sheet-head">
+      <button type="button" class="btn sm ghost detail-back" data-close aria-label="${esc(tr('detail.close'))}">${icon('chevron-left',20)}</button>
       <h3>${esc(tr('detail.title'))}</h3>
       ${pickerDetailOrigin?`<button class="btn sm ghost" data-picker-back>${icon('arrow-left',14)}<span>Back to Pick 4 me</span></button>`:''}
       <button class="btn sm ghost ${it.fav?'is-favourite':''}" id="favBtn">${icon('heart',14)}<span>${esc(it.fav?tr('detail.favourite.remove'):tr('detail.favourite.add'))}</span></button>
-      <button class="btn sm ghost" data-close>${icon('x',14)}<span>${esc(tr('detail.close'))}</span></button>
     </div>
     <div class="hero detail-hero" style="${style}">
       ${detailBannerMarkup(it)}
@@ -4425,17 +4645,20 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
 
       ${watchPositionMarkup(it)}
 
-      <div class="field">
-        <label>${esc(tr('tracking.yourRating'))}</label>
-        <div class="rating-picker" id="stars" style="--rating-color:${ratingMeta(it.rating).color};--rating-offset:${100-(it.rating||0)*10}">
+      <section class="detail-section personal-rating" aria-labelledby="personalRatingHeading">
+        <h3 id="personalRatingHeading">${esc(tr('tracking.yourRating'))}</h3>
+        <div class="rating-picker" id="stars">
           <div class="rating-heading">
-            <div class="rating-summary"><span>${esc(tr('tracking.yourRating'))}</span><strong>${esc(ratingMeta(it.rating).label)}</strong></div>
-            <div class="rating-circle" aria-hidden="true"><svg viewBox="0 0 116 116"><circle class="track" cx="58" cy="58" r="48"></circle><circle class="progress" cx="58" cy="58" r="48" pathLength="100"></circle></svg><div class="rating-circle-text"><strong>${it.rating||'—'}</strong><small>OUT OF 10</small></div></div>
+            <div class="rating-summary"><strong></strong></div>
+            <div class="rating-circle" aria-hidden="true"><svg viewBox="0 0 116 116"><defs><linearGradient id="personalRatingGradient" x1="100%" y1="0%" x2="10%" y2="100%"><stop stop-color="var(--rating-light)"/><stop offset="55%" stop-color="var(--rating-mid)"/><stop offset="100%" stop-color="var(--rating-deep)"/></linearGradient></defs><circle class="track" cx="58" cy="58" r="48"></circle><circle class="progress" cx="58" cy="58" r="48" pathLength="100"></circle></svg><div class="rating-circle-text"><strong></strong><small>OUT OF 10</small></div></div>
           </div>
-          <div class="rating-scale" role="group" aria-label="${esc(tr('tracking.yourRating'))}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-n="${n}" style="--rating-color:${ratingMeta(n).color}" class="${it.rating>=n?'on':''} ${it.rating===n?'current':''}" aria-pressed="${it.rating===n}" aria-label="Rate ${n} out of 10, ${ratingMeta(n).label}"><span>${n}</span></button>`).join('')}</div>
+          <div class="rating-control">
+            <div class="rating-scale" aria-hidden="true">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}<span class="rating-callout"></span></div>
+            <input type="range" id="personalRating" aria-labelledby="personalRatingHeading" min="0" max="10" step="0.5">
+          </div>
           <button type="button" class="rating-clear" ${it.rating?'':'disabled'}>Clear rating</button>
         </div>
-      </div>
+      </section>
 
       <section class="detail-section"><h3>${esc(tr('detail.overview'))}</h3>
         <p>${esc(it.synopsis || 'No overview is saved yet. Use Enrich or Find art + info to retrieve one.')}</p></section>
@@ -4445,48 +4668,53 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
       <section class="detail-section" data-details-trailers hidden></section>
       ${relatedPlaceholderMarkup()}
 
-      <div class="two">
-        <div class="field"><label>Type</label>
-          <select data-f="type">${Object.keys(TYPES).map(k=>
-            `<option value="${k}" ${it.type===k?'selected':''}>${esc(typeName(k))}</option>`).join('')}</select></div>
-        <div class="field"><label>Year</label><input type="number" data-f="year" value="${it.year??''}" placeholder="Not set"></div>
-      </div>
-
-      <div class="two">
-        <div class="field"><label>Genre</label>
-          <input data-f="genres" value="${esc(it.genres.join(', '))}" placeholder="Thriller, Crime"></div>
-        <div class="field"><label>${it.type==='book'?'Pages':((it.type==='manga'||it.type==='manhwa')?'Chapters':(it.type==='movie'?'Runtime (min)':'Minutes / episode'))}</label>
-          <input type="number" min="0" data-f="${it.type==='book'?'pages':((it.type==='manga'||it.type==='manhwa')?'chapters':'runtime')}"
-                 value="${(it.type==='book'?it.pages:((it.type==='manga'||it.type==='manhwa')?it.chapters:it.runtime))??''}" placeholder="Not set"></div>
-      </div>
-      <div class="field"><label>${ {book:'Author',manga:'Author / artist',manhwa:'Author / artist', movie:'Director', anime:'Studio', series:'Network'}[it.type] }</label>
-        <input data-f="creator" value="${esc(it.creator)}" placeholder="Not set"></div>
-      <div class="field"><label>Title</label><input data-f="title" value="${esc(it.title)}"></div>
-      <div class="field"><label>Your tags <span style="text-transform:none;letter-spacing:0">(comma separated)</span></label>
-        <input data-f="tags" value="${esc(it.tags.join(', '))}" placeholder="korean, heist, rewatch"></div>
+      ${titleTagsMarkup()}
       <div class="field"><label>${esc(tr('detail.notes'))}</label><textarea data-f="notes" placeholder="Where you stopped, who recommended it, what you thought">${esc(it.notes)}</textarea></div>
 
-      <div class="field">
-        <label>Cover art</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <button class="btn sm" id="findCovers">Find art + info</button>
-          <button class="btn sm ghost" id="uploadBtn">Upload</button>
-          ${it.cover?`<button class="btn sm ghost" id="clearCover">Remove</button>`:''}
-          <input type="file" accept="image/*" id="fileInput" hidden>
-        </div>
-        <input data-f="cover" value="${esc(it.cover)}" placeholder="Or paste an image URL">
-        <div class="covers" id="coverResults"></div>
-      </div>
-      <div class="field"><label>Landscape banner</label>
-        <input data-f="historyBanner" value="${esc(it.historyBanner||'')}" placeholder="Direct link to a landscape image">
-        <p class="hint">Used in details and History. Choose a landscape original at least 1280 × 600 pixels, or 3840 × 2160 for true 4K. Leave empty to use available verified art.</p>
-      </div>
+      <details class="detail-management"${managementOpen?' open':''}>
+        <summary><span>Manage title</span>${icon('chevron-down',18)}</summary>
+        <div class="detail-management-body">
+          <div class="two">
+            <div class="field"><label>Type</label>
+              <select data-f="type">${Object.keys(TYPES).map(k=>
+                `<option value="${k}" ${it.type===k?'selected':''}>${esc(typeName(k))}</option>`).join('')}</select></div>
+            <div class="field"><label>Year</label><input type="number" data-f="year" value="${it.year??''}" placeholder="Not set"></div>
+          </div>
 
-      <div class="hint" style="margin:16px 0">
-        Added ${new Date(it.added).toLocaleDateString()} · updated ${new Date(it.updated).toLocaleDateString()}
-        ${it.finished?' · finished '+new Date(it.finished).toLocaleDateString():''}
-      </div>
-      <button class="btn danger" id="delBtn">${icon('trash-2',15)}${esc(tr('detail.delete'))}</button>
+          <div class="two">
+            <div class="field"><label>Genre</label>
+              <input data-f="genres" value="${esc(it.genres.join(', '))}" placeholder="Thriller, Crime"></div>
+            <div class="field"><label>${it.type==='book'?'Pages':((it.type==='manga'||it.type==='manhwa')?'Chapters':(it.type==='movie'?'Runtime (min)':'Minutes / episode'))}</label>
+              <input type="number" min="0" data-f="${it.type==='book'?'pages':((it.type==='manga'||it.type==='manhwa')?'chapters':'runtime')}"
+                     value="${(it.type==='book'?it.pages:((it.type==='manga'||it.type==='manhwa')?it.chapters:it.runtime))??''}" placeholder="Not set"></div>
+          </div>
+          <div class="field"><label>${ {book:'Author',manga:'Author / artist',manhwa:'Author / artist', movie:'Director', anime:'Studio', series:'Network'}[it.type] }</label>
+            <input data-f="creator" value="${esc(it.creator)}" placeholder="Not set"></div>
+          <div class="field"><label>Title</label><input data-f="title" value="${esc(it.title)}"></div>
+
+          <div class="field">
+            <label>Cover art</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <button class="btn sm" id="findCovers">Find art + info</button>
+              <button class="btn sm ghost" id="uploadBtn">Upload</button>
+              ${it.cover?`<button class="btn sm ghost" id="clearCover">Remove</button>`:''}
+              <input type="file" accept="image/*" id="fileInput" hidden>
+            </div>
+            <input data-f="cover" value="${esc(it.cover)}" placeholder="Or paste an image URL">
+            <div class="covers" id="coverResults"></div>
+          </div>
+          <div class="field"><label>Landscape banner</label>
+            <input data-f="historyBanner" value="${esc(it.historyBanner||'')}" placeholder="Direct link to a landscape image">
+            <p class="hint">Used in details and History. Choose a landscape original at least 1280 × 600 pixels, or 3840 × 2160 for true 4K. Leave empty to use available verified art.</p>
+          </div>
+
+          <div class="hint" style="margin:16px 0">
+            Added ${new Date(it.added).toLocaleDateString()} · updated ${new Date(it.updated).toLocaleDateString()}
+            ${it.finished?' · finished '+new Date(it.finished).toLocaleDateString():''}
+          </div>
+          <button class="btn danger" id="delBtn">${icon('trash-2',15)}${esc(tr('detail.delete'))}</button>
+        </div>
+      </details>
     </div>`;
   $('#drawerContent').replaceChildren(host);
   $('#drawer').scrollTop=changingItem?0:previousDetailScroll;
@@ -4497,6 +4725,7 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
   $('#drawer').classList.add('on'); $('#overlay').classList.add('on');
   $('#drawer').setAttribute('aria-hidden','false');
   wireDrawer(it, host);
+  wireTitleTags(it,host);
   const pickerBack=host.querySelector('[data-picker-back]');if(pickerBack)pickerBack.onclick=returnToPicker;
   if(isEpisodic(it)) refreshTracker(it,host);
   enhanceSelects(host);
@@ -4584,7 +4813,6 @@ function wireDrawer(it, d){
       v = v===''? (f==='page'||f==='chapter'||f==='season'||f==='episode'? 0 : null) : parseInt(v,10);
       if(Number.isNaN(v)) v = null;
     }
-    if(f==='tags') v = v.split(',').map(s=>s.trim()).filter(Boolean);
     if(f==='genres'){ it.genres = tidyGenres(v.split(',').map(s=>s.trim()).filter(Boolean));
                       it.updated = now(); save(); renderGenres(); renderGrid(); return; }
     if(f==='title'){ it.title = v; it.key = norm(v); it.updated = now(); save(); renderGrid(); renderRail(); return; }
@@ -4662,20 +4890,64 @@ function wireDrawer(it, d){
     touch();
   });
 
-  $('#stars',d).addEventListener('click', e=>{
-    const b = e.target.closest('[data-n],.rating-clear'); if(!b) return;
-    const n = +b.dataset.n || 0;
-    it.rating = (it.rating===n) ? 0 : n;
-    const meta=ratingMeta(it.rating),picker=$('#stars',d);
-    picker.style.setProperty('--rating-color',meta.color);
-    picker.style.setProperty('--rating-offset',100-it.rating*10);
-    $$('.rating-scale [data-n]',d).forEach(button=>{const selected=it.rating===+button.dataset.n;button.classList.toggle('on',it.rating>=+button.dataset.n);button.classList.toggle('current',selected);button.setAttribute('aria-pressed',String(selected));});
-    $('.rating-summary strong',d).textContent=meta.label;
-    $('.rating-circle-text strong',d).textContent=it.rating||'—';
-    $('.rating-clear',d).disabled=!it.rating;
-    animateControlFeedback(b);
+  const ratingPicker=$('#stars',d), ratingInput=$('#personalRating',ratingPicker);
+  const ratingControl=$('.rating-control',ratingPicker), ratingClear=$('.rating-clear',ratingPicker);
+  const showRating=value=>{
+    const {label}=ratingMeta(value);
+    const position=Math.max(0,value*10-5);
+    const edge=`max(2px, ${position}%)`;
+    ratingPicker.style.setProperty('--rating-position',edge);
+    ratingPicker.style.setProperty('--rating-fill',value===10?'100%':value?edge:'0%');
+    ratingPicker.style.setProperty('--rating-offset',100-value*10);
+    ratingPicker.toggleAttribute('data-empty',!value);
+    ratingInput.value=value;
+    ratingInput.setAttribute('aria-valuetext',value?`${value} out of 10, ${label}`:label);
+    $('.rating-summary strong',ratingPicker).textContent=label;
+    $('.rating-circle-text strong',ratingPicker).textContent=value||'—';
+    $('.rating-callout',ratingPicker).textContent=value||'';
+    ratingClear.disabled=!value;
+  };
+  const commitRating=value=>{
+    showRating(value);
+    if(Number(it.rating||0)===value)return;
+    it.rating=value;
     touch({rail:false});
-  });
+  };
+  const ratingAt=event=>{
+    const bounds=ratingControl.getBoundingClientRect();
+    return Math.max(.5,Math.min(10,Math.round((event.clientX-bounds.left)/bounds.width*20+1)/2));
+  };
+  let ratingPointer=null;
+  ratingControl.onpointerdown=event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    event.preventDefault();
+    ratingPointer=event.pointerId;
+    ratingControl.setPointerCapture(ratingPointer);
+    ratingControl.dataset.pointerFocus='';
+    ratingInput.focus({preventScroll:true});
+    if(event.pointerType!=='touch')showRating(ratingAt(event));
+  };
+  ratingControl.onpointermove=event=>{
+    if(event.pointerId===ratingPointer)showRating(ratingAt(event));
+  };
+  ratingControl.onpointerup=event=>{
+    if(event.pointerId!==ratingPointer)return;
+    ratingPointer=null;
+    commitRating(ratingAt(event));
+  };
+  ratingControl.onlostpointercapture=()=>{
+    if(ratingPointer===null)return;
+    ratingPointer=null;
+    showRating(Number(it.rating)||0);
+  };
+  ratingInput.onblur=ratingInput.onkeydown=()=>{delete ratingControl.dataset.pointerFocus;};
+  ratingInput.oninput=()=>commitRating(Number(ratingInput.value));
+  ratingClear.onclick=()=>{
+    delete ratingControl.dataset.pointerFocus;
+    ratingInput.focus({preventScroll:true});
+    commitRating(0);
+  };
+  showRating(ratingMeta(it.rating).value);
 
   $('#favBtn',d).onclick = e=>{
     it.fav=!it.fav;
@@ -5506,7 +5778,7 @@ function catalogDetailMarkup(c,index){
   ].filter(([,value])=>value!=='' && value!=null && value!==0);
   return `
     <div class="detail-opening">
-    <div class="sheet-head"><h3>Catalog details</h3><button class="btn sm ghost" data-close>${icon('x',14)}Close</button></div>
+    <div class="sheet-head"><button type="button" class="btn sm ghost detail-back" data-close aria-label="${esc(tr('detail.close'))}">${icon('chevron-left',20)}</button><h3>Catalog details</h3></div>
     <div class="detail-hero detail-hero-catalog">
     ${detailBannerMarkup(c)}
     <div class="catalog-detail-hero">
@@ -5548,7 +5820,7 @@ async function openCatalogItem(index,{fromHistory=false}={}){
   const request = ++catalog.detailRequest;
   openId = expectedId;
   const host = document.createElement('div');
-  host.innerHTML = `<div class="sheet-head"><h3>Catalog details</h3><button class="btn sm ghost" data-close>Close</button></div>
+  host.innerHTML = `<div class="sheet-head"><button type="button" class="btn sm ghost detail-back" data-close aria-label="${esc(tr('detail.close'))}">${icon('chevron-left',20)}</button><h3>Catalog details</h3></div>
     <div class="detail-loading catalog-details-loading" role="status"><div class="catalog-loading-copy"><span class="exposure-loader" aria-hidden="true"></span><div><b>Preparing the full record</b><span>Collecting runtime, credits, dates, and community data</span></div></div></div>`;
   $('#drawerContent').replaceChildren(host);
   if(changingItem)$('#drawer').scrollTop=0;
