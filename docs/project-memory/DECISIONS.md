@@ -1,9 +1,22 @@
 # Reel decisions
 
-Last verified: 2026-09-25
-Repository/branch: Reel / main
+Last verified: 2026-11-07 (native decisions; earlier web decisions last verified 2026-09-25)
+Repository/branch: Reel / feat/reel-native-android; web baseline from main
 Verified against: current working tree
 Purpose: Preserve confirmed product and engineering choices without inventing rationale.
+
+## Native detail, cast and library refinement
+
+Native refinement decision, 2026-11-07: retain the existing visual identity and remove the detail banner entirely, giving the title a single poster; use horizontal circular cast portraits and a responsive library poster grid. Keep actor identity provider-qualified and profile requests independent from optional filmography so catalog outages cannot turn a known actor into a missing page. Resolve name-only cast conservatively through exact professional IMDb results; ambiguous candidates remain unresolved. Reuse public providers without adding a paid API, backend proxy or schema. Browser-only inspection may bridge live IMDb HTTP because its native endpoint lacks CORS; document this verification boundary.
+
+
+## Decision: isolate native mobile while retaining the website
+
+The Android brief authorizes a native Expo/React Native app and future iOS compatibility. Keep it in `mobile/` on `feat/reel-native-android`, share the existing pure engines and backend, and leave `reel.html` and its deploy routing intact. Native UI uses original editorial ink/paper/coral styling and the authored Lumi projection-frame character. Avoid a WebView, unnecessary paid APIs, or a separate account system.
+
+Use additive `add_my_title` for mobile insertion because the existing `sync_my_library` deletes rows absent from its input and is unsuitable for partial/concurrent device writes. Preserve existing personal state on duplicate adds; update only requested private fields; reuse retry-safe watch actions. Validate ownership in isolated PostgreSQL before schema deployment. Native session secrets stay in encrypted chunks; memory-only browser sessions support QA.
+
+Use standard public-repository GitHub Actions for the initial preview APK, without installing a local SDK/emulator or buying a plan. EAS was initially unauthenticated; the user subsequently completed login, but the successful GitHub build remains the delivered artifact. Preview APKs use preview/debug signing; Google Play publication remains outside authorization. EAS configuration is retained for later stable signing. Browser contract tests, native compilation and physical-device validation are reported separately.
 
 ## Decision
 

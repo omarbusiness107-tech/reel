@@ -40,12 +40,19 @@ with sync_playwright() as p:
               state.items=[];state.events=[];state.ui.continueOrder=[];
               const titles=[['Harry Potter and the Philosopher’s Stone','movie','assets/posters/harry-potter/01-philosophers-stone.jpg'],['Harry Potter and the Chamber of Secrets','movie','assets/posters/harry-potter/02-chamber-of-secrets.jpg'],['إيكادولي','book','assets/covers/mamlakat-al-balagha/01-ikadoli.jpg'],['أوبال','book','assets/covers/mamlakat-al-balagha/02-opal.jpg'],['Harry Potter and the Prisoner of Azkaban','movie','assets/posters/harry-potter/03-prisoner-of-azkaban.jpg'],['Harry Potter and the Goblet of Fire','movie','assets/posters/harry-potter/04-goblet-of-fire.jpg']];
               titles.forEach(([title,type,cover],index)=>{const item=makeItem(title,type,'going');Object.assign(item,{id:'continue-'+index,cover,updated:100-index,year:2001+index,metaTried:true,castTried:true,castHydrated:true,pages:type==='book'?300:null,page:type==='book'?50:0,stoppedAtSec:type==='movie'?920:0,runtime:type==='movie'?152:null,genres:type==='book'?['Fantasy']:['Adventure','Fantasy'],notes:index===2?'A new journey through the kingdom.':''});state.items.push(item);});
-              Object.assign(state.items[1],{title:'The Mentalist',type:'series',cover:'',year:2008,runtime:43,stoppedAtSec:0,season:2,episode:2,seasonGuide:[{number:1,episodes:[1,2,3]},{number:2,episodes:[1,2,3,4]}],watchedEpisodes:['1:1','1:2','1:3','2:1','2:2'],genres:['Crime','Drama']});
+              const counts=[23,23,24,24,22,22,13];
+              const seasonGuide=counts.map((count,index)=>({number:index+1,episodes:Array.from({length:count},(_,n)=>n+1)}));
+              const watched=[...seasonGuide[0].episodes.map(n=>'1:'+n),...seasonGuide[1].episodes.slice(0,7).map(n=>'2:'+n)];
+              const [series]=window.ReelAccountLibrary.fromRows([{
+                id:'continue-1',status:'going',current_season:2,current_episode:1,watched_episodes:watched,
+                title:{title:'The Mentalist',media_type:'series',release_year:2008,runtime_minutes:43,genres:['Crime','Drama'],metadata:{seasonGuide}}
+              }]);
+              Object.assign(state.items[1],series,{updated:99});
               render();
             }""")
             assert len(order(page)) == 6
-            assert page.locator('#rail [data-continue-id="continue-1"] .at').inner_text() == 'S2 · E2'
-            assert page.locator('#rail [data-continue-id="continue-1"] .continue-total').text_content() == '5/ 7 episodes'
+            assert page.locator('#rail [data-continue-id="continue-1"] .at').inner_text() == 'S2 · E7'
+            assert page.locator('#rail [data-continue-id="continue-1"] .continue-total').text_content() == '30/ 151 episodes'
             assert page.locator('#rail [data-continue-id="continue-1"] .at').evaluate("node=>parseFloat(getComputedStyle(node).fontSize)>parseFloat(getComputedStyle(node.parentElement.querySelector('.continue-total')).fontSize)")
             assert not page.locator('#rail .acts [data-act="open"],#rail .acts [data-continue-action="open"]').count()
             assert page.locator('#rail .resume').evaluate_all("nodes=>nodes.every(node=>node.getBoundingClientRect().height<175)"), page.locator('#rail .resume').evaluate_all("nodes=>nodes.map(node=>({title:node.querySelector('h4').innerText,height:node.getBoundingClientRect().height,body:node.querySelector('.body').getBoundingClientRect().height,header:node.querySelector('h4').getBoundingClientRect().height,position:node.querySelector('.continue-position').getBoundingClientRect().height,actions:node.querySelector('.acts').getBoundingClientRect().height}))")
@@ -93,7 +100,7 @@ with sync_playwright() as p:
                 assert dialog.locator('button').evaluate_all("nodes=>nodes.every(node=>node.getBoundingClientRect().height>=44)"), "Mobile buttons must have 44px touch targets"
                 assert dialog.locator('[data-continue-handle],[data-continue-move]').evaluate_all("nodes=>nodes.every(node=>node.getBoundingClientRect().width>=44)")
             assert page.locator('#continueList [data-continue-id="continue-2"] .at').inner_text() == "Page 50"
-            assert page.locator('#continueList [data-continue-id="continue-1"] .continue-total').text_content() == '5/ 7 episodes'
+            assert page.locator('#continueList [data-continue-id="continue-1"] .continue-total').text_content() == '30/ 151 episodes'
             assert not page.locator('#continueList .acts [data-continue-action="open"]').count()
             assert 'watched' not in page.locator('#continueList').inner_text().lower()
             if width == 1440:

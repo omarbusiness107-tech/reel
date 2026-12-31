@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101116">
+  <title>Rating Design Lab · Reel</title>
+  <link rel="icon" href="../../assets/reel-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="instruments.css">
+  <link rel="stylesheet" href="symbols.css">
+  <link rel="stylesheet" href="optics.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="../../reel.html" aria-label="Reel home">
+        <img src="../../assets/reel-mark.svg" alt="" width="30" height="30">
+        <span>reel</span>
+      </a>
+      <span class="topbar-rule"></span>
+      <span class="topbar-section">Design lab</span>
+      <a class="back-link" href="../../reel.html"><span aria-hidden="true">↗</span> Back to Reel</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="hero-light"></span> Reel design lab</p>
+        <h1 id="page-title">Rating<span> studies.</span></h1>
+        <p>Fifteen ways to rate what you watch. Try them, shortlist your favorites, and see how each feels inside Reel.</p>
+        <a class="hero-link" href="#gallery">Explore the designs <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="collection" aria-labelledby="gallery-title" id="gallery">
+      <div class="collection-head">
+        <div>
+          <p class="eyebrow" id="collection-count">15 interactive concepts</p>
+          <h2 id="gallery-title">The collection</h2>
+        </div>
+        <div class="toolbar-main">
+          <button class="control" id="reset-ratings" type="button">Reset ratings</button>
+          <button class="control primary" id="open-compare" type="button" disabled>Compare <span id="compare-count">0/2</span></button>
+        </div>
+      </div>
+      <div class="toolbar" aria-label="Gallery settings">
+        <div class="toolbar-group segmented" role="group" aria-label="Filter designs">
+          <button type="button" data-filter="all" aria-pressed="true">All designs</button>
+          <button type="button" data-filter="favorites" aria-pressed="false">Favorites <span id="favorites-count"></span></button>
+        </div>
+        <div class="toolbar-options">
+          <div class="toolbar-group" role="group" aria-label="Rating behavior">
+            <span class="toolbar-label" aria-hidden="true">Rating</span>
+            <div class="segmented">
+              <button type="button" data-mode="shared" aria-pressed="true">Shared</button>
+              <button type="button" data-mode="independent" aria-pressed="false">Independent</button>
+            </div>
+          </div>
+          <div class="toolbar-group" role="group" aria-label="Preview width">
+            <span class="toolbar-label" aria-hidden="true">Preview</span>
+            <div class="segmented">
+              <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+              <button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="preference" class="preference" hidden></div>
+      <div id="design-grid" class="gallery"></div>
+      <p class="empty" id="empty-gallery" hidden>Use the heart on any design to add it to your favorites.</p>
+    </section>
+    <footer class="lab-footer">
+      <span>Reel · Rating Design Lab</span>
+      <span>Favorites and your preferred design are saved in this browser.</span>
+    </footer>
+  </main>
+
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
+    <header class="preview-head">
+      <div>
+        <p id="preview-kicker" class="eyebrow"></p>
+        <h2 id="preview-title"></h2>
+      </div>
+      <button class="icon-control close-preview" type="button" id="close-preview" aria-label="Close preview" autofocus>×</button>
+    </header>
+    <div class="preview-toolbar">
+      <div class="segmented" role="group" aria-label="Preview content">
+        <button type="button" data-view="component" aria-pressed="true">Component</button>
+        <button type="button" data-view="details" aria-pressed="false">Reel details</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Preview width">
+        <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
+      </div>
+    </div>
+    <div class="preview-content" id="preview-content"></div>
+    <div class="toast" id="preview-status" role="status" aria-live="polite"></div>
+  </dialog>
+  <div class="toast" id="lab-status" role="status" aria-live="polite"></div>
+</body>
+</html>

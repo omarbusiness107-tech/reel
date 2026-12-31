@@ -1,11 +1,24 @@
 # Reel architecture
 
-Last verified: 2026-10-10
-Repository/branch: Reel / main
+Last verified: 2026-12-05 (native redesign notes; earlier entries retain their original scope)
+Repository/branch: Reel / codex/reel-cinema-journal; web baseline from main
 Verified against: current working tree and Supabase migrations through reading_progress_corrections
 Purpose: Technical map of stable application boundaries and important data flows.
 
 ## Application shape
+
+The December native redesign uses independent source cursors for Discover, account-scoped recommendation history consent, and a separate timeline cursor on (watched_at, id). Calendar and detailed insights retain complete queries, while You requests a bounded local month. Native reading writes reuse the chapter/page RPCs and share the existing library row contract with the web app. The additive catalog metadata migration preserves verified public reading fields for newly saved titles. Expo splash configuration generates the launch resources and the native surface hands off after the first themed navigation layout.
+
+Native 1.0.2 separates person identity/routes (`core/people.ts`) and public profile/credit retrieval (`services/people.ts`). Movie cast names resolve through exact professional IMDb matches; ambiguous names remain unresolved. TVMaze facts/credits and optional Wikidata film credits fail independently. Provider-qualified person routes retain public originating-title context only. DetailHero uses one poster, CastRail is horizontal, and LibraryCard supplies a responsive poster grid. No account schema, website or backend change is required.
+
+
+The native Android client is isolated in `mobile/`: Expo SDK 58, React Native 0.88, TypeScript, Expo Router, TanStack Query, Reanimated and native StyleSheet primitives. It shares the exact pure account, search, recommendation and tracking modules in root `assets/` through a typed boundary and Metro watch folder. It does not embed or replace the static website. `docs/mobile-architecture.md` describes the client boundaries.
+
+Native auth uses the same Supabase account store, PKCE and encrypted SecureStore chunks. Account changes clear private queries and transient chat. Writes pin the initiating session token. `add_my_title(jsonb)` is an additive, owner-checked catalog/membership insertion RPC; unlike the existing whole-library sync, it never deletes omitted memberships or changes an existing private record. Existing RLS protects private patches and `apply_watch_action` handles dated viewing changes. Migration `20261106165224_mobile_add_my_title.sql` has been applied and recorded. Hosted auth redirects retain the website and add the native callback/recovery URLs; Google provider remains disabled. No account data was changed during deployment verification.
+
+The app uses the existing hosted `/api/recommend`, TVMaze, Cinemeta and Kitsu. Native conversations remain temporary and JSON responses are not presented as streaming. Cloud APK compilation is configured in `.github/workflows/android-preview.yml` on the isolated branch, using a standard public-repository Linux runner and preview signing; EAS remains optional. No Google Play publication is configured.
+
+Native 1.0.1 adds the public IMDb suggestion index as an independent movie-search source. Search queries sources separately so outages do not block successful rows. Exact-ID poster recovery and URL-specific failure state live in the catalog/Artwork boundary. System and visible Back use a shared policy with focused subscriptions and tab history; Android predictive-back opt-in is disabled. No backend/schema change is involved.
 
 Reel is a static, dependency-light SPA. `reel.html` still contains the app shell, inline application logic, seeded library data, Supabase client integration, catalog adapters, storage, details UI, navigation, and bridges to feature modules. Recommendation and personal-tracking logic are incrementally extracted into `assets/`; this is not a framework rewrite.
 

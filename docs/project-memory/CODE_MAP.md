@@ -1,17 +1,54 @@
 # Reel code map
 
-Last verified: 2026-10-28 (Continue module; other entries last verified 2026-10-16)
-Repository/branch: Reel / main
+Last verified: 2026-12-23 (web title Details); 2026-12-18 (web Rating Design Lab); 2026-12-15 (native Discover shelves and Ask Reel pick review)
+Repository/branch: Reel / codex/reel-cinema-journal; web baseline from main
 Verified against: current working tree
 Purpose: Locate the first files to inspect for substantial changes.
 
 ## Product shell, library, navigation, details, and auth
+
+Native Discover renders catalog pages as snapping poster shelves. RecommendationStage owns the artwork deck and drag feedback. Ask Reel owns per-turn decisions, saves through the existing account-pinned library action, and records skips in the recommendation session.
+
+The native Discover screen owns list composition and source-specific recovery, with pure selection helpers in mobile/src/services/discovery.ts. ContinueShelf is shared with Library. The activity screen uses a paged query from mobile/src/services/hooks.ts and event range helpers in mobile/src/core/activity-display.ts. Calendar and Upcoming share mobile/src/services/releases.ts. ActivityTimelineRow renders the date rail and landscape or portrait artwork.
+
+- `mobile/src/theme.ts` and `mobile/src/components/ui.tsx` own native semantic colors, text roles, control styles, and responsive page geometry. `SheetFrame.tsx` hosts recommendation options, library filters, episode facts, personal title edits, and watch date edits.
+- `mobile/app/(tabs)/ask.tsx` owns temporary request snapshots, abort and retry, transcript position, and per-response pick selection. `mobile/src/components/RecommendationStage.tsx` presents the active poster, explanation, and actions. Backend retrieval and ranking remain in `mobile/src/services/assistant.ts`.
+- `mobile/src/components/Spotlight.tsx` renders the real Discover banner or poster fallback. `mobile/app/title/[id].tsx` uses a single virtualized list for the detail body and long episode guides. `mobile/app/activity.tsx`, `calendar.tsx` and `stats.tsx` own the redesigned history, agenda and chart controls.
+
+### Native Android client
+
+- `mobile/src/core/people.ts`: normalized provider-qualified actor identities and compatible legacy routes.
+- `mobile/src/services/people.ts`: exact actor resolution, portraits, independent profile and partial-credit retrieval.
+- `mobile/src/components/DetailHero.tsx`, `People.tsx`, `LibraryCard.tsx`: single-poster title identity, horizontal circular cast rail and larger library grid cards.
+- `mobile/app/person/[id].tsx`: seeded actor details, source attribution and independent credit retry; movie-cast names no longer route to a missing page.
+- `mobile/tools/test_detail_library.py`: isolated-account rendered layout/navigation checks; `inspect_people_live.py`: read-only public-provider check with an explicitly documented browser-only IMDb HTTP bridge.
+
+
+- `mobile/app/`: native tab navigation, onboarding, authentication/callback, Discover, Ask, Search, Library, profile, details, people, activity, calendar and statistics.
+- `mobile/src/core/shared.ts`: typed access to the existing root pure modules; `safety.ts`, `secure-storage.ts` and `dates.ts` own native-specific invariants.
+- `mobile/src/core/artwork.ts`: valid HTTPS poster candidates and exact IMDb identity; `mobile/src/services/catalog.ts` owns independent catalog search, the secondary IMDb movie index and exact-ID artwork recovery.
+- `mobile/src/navigation.ts` and `mobile/src/core/back-navigation.ts`: focused Android system Back subscription and the shared header/system back-or-home policy. Tab history is configured in `mobile/app/(tabs)/_layout.tsx`.
+- `mobile/src/services/`: public catalog adapters, existing AI API orchestration, Supabase session, account-pinned writes, paged library/events and query hooks.
+- `mobile/src/providers/AppProvider.tsx`: auth lifecycle, account cache isolation and non-sensitive local settings.
+- `mobile/src/components/`: original Lumi geometry/state feedback and reusable accessible native UI; `mobile/src/theme.ts` owns palette and spacing.
+- `mobile/assets/character/` and `mobile/tools/create_character.py`: ten original reusable SVG expressions and launcher artwork.
+- `mobile/tests/`: core security/data tests and embedded PostgreSQL account isolation tests; `mobile/tools/test_preview.py` is the isolated HTTP-fixture rendered-flow test, never a production data source.
+- `.github/workflows/android-preview.yml`: cloud preview APK; `mobile/eas.json`: optional Expo cloud profiles. Generated `mobile/android/` stays ignored.
+- `supabase/migrations/20261106165224_mobile_add_my_title.sql`: additive owner-derived insertion, restricted execution and schema reload.
+- `docs/mobile-*.md`: architecture, accessible design references, design system, evidence/limits and milestone progress. `mobile/README.md` covers phone installation and validation.
 
 `reel.html`
 Purpose: Main static application; owns the app shell, inline state/data, local storage, library/catalog browsing, public-provider integrations, details screens, navigation, translations, Supabase auth/sync, and the recommendation bridge.
 Important areas: Picker details-history handling around the picker-detail history state; public-catalog/detail flows; recommendation adapter near the final script includes; loads recommendation scripts at the end.
 Used by: Browser runtime; Vercel `/` rewrite.
 Notes: Large, high-value file. Follow targeted functions/imports rather than reading its embedded seeded dataset.
+
+Web title Details uses the existing library and catalog navigation and editing handlers. `assets/title-details.css` provides the full-width responsive layout and the banner, cast, and trailer treatments. `detailMedia` in `reel.html` resolves provider IDs and reads public IMDb scores and trailer IDs from Cinemeta. `api/title-ratings.js` optionally reads IMDb and Rotten Tomatoes scores through OMDb using the server-only `OMDB_API_KEY`. The public ratings row uses verified provider title links from IMDb IDs and Wikidata claims, with a title search when an exact link is missing. Wikidata supplies available Tomatometer and JustWatch score snapshots. The existing relation resolver shows verified collections and an independent recommendations rail.
+
+
+`design-lab/ratings/`
+
+Standalone web showroom at `/design-lab/ratings/` on a local static server. `lab.js` owns gallery state, comparison, the mock Details frame, and browser-only favorites and final preference. `rating.js` adapts the current Reel score labels to controlled 0–10 input with hover, radio keyboard behavior, and clearing. `instruments.js`, `symbols.js`, and `optics.js` own the fifteen visual renderers and have companion stylesheets. Experimental scores live in the current page session.
 
 `assets/account-library.js`
 Purpose: Testable persistence boundary between merged UI records, shared `titles` metadata, and private `user_titles` fields.

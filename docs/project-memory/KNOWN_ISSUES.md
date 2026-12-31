@@ -1,9 +1,30 @@
 # Reel known issues and limits
 
-Last verified: 2026-10-16
-Repository/branch: Reel / main
+Last verified: 2026-12-16 (cross-device watch progress; earlier entries retain their original scope)
+Repository/branch: Reel / codex/reel-cinema-journal; web baseline from main
 Verified against: current working tree
 Purpose: Evidence-based unresolved risks, limitations, and regression hotspots.
+
+## Native Android verification and provider limits
+
+The December redesign replaces the generated launch grid. Android device startup timing, window handoff, scrolling memory and TalkBack still require a release APK on hardware. Official Kitsu anime and reading catalog requests returned real records from Node in verification, while another local HTTP client received Cloudflare 403. New native reading discovery requires explicit enablement after provider permission verification. Manhua remains gated by provider and cross-client schema requirements. Earlier native verification below refers to the original 1.0.x builds.
+
+1.0.2 resolves the duplicate detail artwork composition, tall cast column, broken movie-actor routes and small library thumbnails. All 28 mobile tests, typecheck/lint and eleven rendered assertion groups pass. Live No Hard Feelings - Jennifer Lawrence - profile - Back succeeds with a loaded portrait and birthday. IMDb does not send browser CORS headers: the read-only browser smoke harness bridges live HTTP solely for this native-service check. Native network clients do not use browser CORS; this is not evidence of a standalone web build supporting that endpoint. Wikimedia endpoints returned 403 in this environment, so full filmography remains optional/incomplete. Profile and originating public work survive this outage. The 1.0.2 APK built successfully from `09e2603` in run 42406167474, passed signature/manifest/ZIP checks and retains the earlier signer for in-place updates. Android device acceptance remains outstanding.
+
+
+1.0.1 follow-up: the user reports 1.0.0 running on their phone. Missing *No Hard Feelings* search, text-only artwork and system Back exiting prompted independent movie search/progressive rendering, alternate/exact-ID poster recovery, and focused shared Back handling with predictive-back opt-in disabled. The exact movie currently exists in the live primary source; the original missing result was not reproduced as a permanent provider omission. Regression tests cover source outages, poster failures/namesakes and the Back policy. Android hardware/gesture behavior still needs confirmation on the updated APK; browser Back tests are not device evidence. Truly absent provider artwork remains an icon fallback rather than a fabricated poster.
+
+The updated 1.0.1 APK built successfully from `e2db1c6` in run 42282413661, passed signature/manifest/ZIP verification, and has the same signer as 1.0.0 for an in-place upgrade. The cloud reran typecheck, lint and all 21 tests successfully. See `docs/mobile-verification.md` for its local path, checksum and remaining device confirmation.
+
+`mobile/` has passed typecheck, lint, Expo Doctor (20/20), 11 core/database tests and 16 rendered contract-flow scenarios using isolated HTTP fixtures, plus narrow/landscape checks. Source `9a49a37` built an installable ARM64 release-mode preview APK in GitHub Actions run 42274765083; official Google tools verify its signature and manifest. Live Discover returned real Cinemeta/TVMaze data and honestly reported a Kitsu outage. Physical Redmi Note 12 validation remains outstanding; the exact evidence and artifact checksum are in `docs/mobile-verification.md`. Neither browser screenshots nor successful compilation establish Android runtime performance, SecureStore survival, keyboard geometry, TalkBack, haptic timing or email PKCE dispatch. No real user's password or production library was used for smoke tests.
+
+The hosted additive mobile insertion function and native auth callback allowlist have been deployed; website URL and unrelated auth settings were preserved. Google sign-in remains hidden because its provider is disabled. The original 1.0.x builds lacked Kitsu-only episode guides and native reading actions. Notifications, account deletion, permanent chat history and localized native copy remain outside this redesign.
+
+Expo SDK 58's CLI/fingerprint dependency tree currently reports five moderate glob/minimatch advisories and no high/critical finding. A force fix would downgrade the SDK, so it was not applied. Supabase error-level security advisors report no issues; warning-level intentional owner-checked definer RPCs and pre-existing leaked-password protection settings remain documented in the mobile verification report.
+
+## Resolved in source: Continue showed a stale episode after mobile watch actions
+
+The watch RPC updates the explicit watched episode list independently of the stored cursor. The shared account loader now restores the latest checked season and episode for web and native clients, while preserving legacy cursor-only records and explicit moves to a new season. Existing account records need no migration.
 
 ## Resolved: Search source ambiguity, anime/film ranking and cross-provider duplicates
 

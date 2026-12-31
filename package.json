@@ -3,8 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "description": "Reel watchlist, reading tracker and grounded recommendations",
-  "dependencies": { "@vercel/oidc": "^3.8.7" },
-  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@vercel/oidc": "^3.8.7",
+    "expo": "^58.0.23",
+    "react": "19.3.0",
+    "react-native": "0.88.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "check": "node tools/check-syntax.cjs",
     "test": "node --test tests/recommendations.test.cjs tests/recommend-api.test.cjs tests/account-library.test.cjs tests/tracking-core.test.cjs tests/detail-artwork.test.cjs tests/search-core.test.cjs tests/continue.test.cjs",
@@ -14,5 +21,10 @@
     "test:anime-ui": "node tools/check-anime-tracking.cjs",
     "test:search-ui": "python tools/check-search-suggestions.py",
     "test:continue-ui": "python tools/check-continue.py"
-  }
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "main": "expo-router/entry"
 }

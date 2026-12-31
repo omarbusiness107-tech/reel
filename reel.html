@@ -2468,7 +2468,7 @@ function normalizeState(raw){
 async function pullCloud(){
   if(!cloud.client || !cloud.user || cloud.loaded) return;
   const generation=cloud.generation;
-  const query='id,title_id,status,rating,favorite,current_season,current_episode,current_page,current_chapter,stopped_at_sec,watched_episodes,notes,tags,started_at,completed_at,last_interaction_at,created_at,updated_at,title:titles!inner(id,provider,provider_id,media_type,title,release_year,poster_url,backdrop_url,description,creator,genres,runtime_minutes,page_count,public_rating,metadata)';
+  const query='*,title:titles!inner(id,provider,provider_id,media_type,title,release_year,poster_url,backdrop_url,description,creator,genres,runtime_minutes,page_count,public_rating,metadata)';
   const task=Promise.all([
     cloud.client.from('user_titles').select(query).order('last_interaction_at',{ascending:false}),
     cloud.client.from('user_preferences').select('settings').maybeSingle(),
@@ -4219,6 +4219,133 @@ async function loadDetailsMedia(record,host){
   trailers.innerHTML=`<h3>Trailers</h3><div class="details-trailer-rail">${media.trailers.map((id,index)=>`<a class="details-trailer" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><i aria-hidden="true">▶</i></span><strong>${index?'Trailer '+(index+1):'Watch trailer'} ↗</strong></a>`).join('')}</div>`;
   trailers.hidden=false;
 }
+function ratingPickerMarkup(id,inputId,headingId){
+  return `<div class="rating-picker" id="${id}">
+          <div class="rating-heading">
+            <div class="rating-summary"><strong></strong></div>
+            <div class="rating-circle" aria-hidden="true"><svg viewBox="0 0 116 116"><defs><linearGradient id="${id}Gradient" x1="100%" y1="0%" x2="10%" y2="100%"><stop stop-color="var(--rating-light)"/><stop offset="55%" stop-color="var(--rating-mid)"/><stop offset="100%" stop-color="var(--rating-deep)"/></linearGradient></defs><circle class="track" cx="58" cy="58" r="48"></circle><circle class="progress" style="stroke:url(#${id}Gradient)" cx="58" cy="58" r="48" pathLength="100"></circle></svg><div class="rating-circle-text"><strong></strong><small>OUT OF 10</small></div></div>
+          </div>
+          <div class="rating-control">
+            <div class="rating-scale" aria-hidden="true">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}<span class="rating-callout"></span></div>
+            <input type="range" id="${inputId}" aria-labelledby="${headingId}" min="0" max="10" step="0.5">
+          </div>
+          <button type="button" class="rating-clear" disabled>Clear rating</button>
+        </div>`;
+}
+function wireRatingPicker(ratingPicker,getValue,onChange){
+  const ratingInput=ratingPicker.querySelector('input');
+  const ratingControl=$('.rating-control',ratingPicker), ratingClear=$('.rating-clear',ratingPicker);
+  const showRating=value=>{
+    const {label}=ratingMeta(value);
+    const position=Math.max(0,value*10-5);
+    const edge=`max(2px, ${position}%)`;
+    ratingPicker.style.setProperty('--rating-position',edge);
+    ratingPicker.style.setProperty('--rating-fill',value===10?'100%':value?edge:'0%');
+    ratingPicker.style.setProperty('--rating-offset',100-value*10);
+    ratingPicker.toggleAttribute('data-empty',!value);
+    ratingInput.value=value;
+    ratingInput.setAttribute('aria-valuetext',value?`${value} out of 10, ${label}`:label);
+    $('.rating-summary strong',ratingPicker).textContent=label;
+    $('.rating-circle-text strong',ratingPicker).textContent=value||'—';
+    $('.rating-callout',ratingPicker).textContent=value||'';
+    ratingClear.disabled=!value;
+  };
+  const commitRating=value=>{
+    showRating(value);
+    onChange(value);
+  };
+  const ratingAt=event=>{
+    const bounds=ratingControl.getBoundingClientRect();
+    return Math.max(.5,Math.min(10,Math.round((event.clientX-bounds.left)/bounds.width*20+1)/2));
+  };
+  let ratingPointer=null;
+  ratingControl.onpointerdown=event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    event.preventDefault();
+    ratingPointer=event.pointerId;
+    ratingControl.setPointerCapture(ratingPointer);
+    ratingControl.dataset.pointerFocus='';
+    ratingInput.focus({preventScroll:true});
+    if(event.pointerType!=='touch')showRating(ratingAt(event));
+  };
+  ratingControl.onpointermove=event=>{
+    if(event.pointerId===ratingPointer)showRating(ratingAt(event));
+  };
+  ratingControl.onpointerup=event=>{
+    if(event.pointerId!==ratingPointer)return;
+    ratingPointer=null;
+    commitRating(ratingAt(event));
+  };
+  ratingControl.onlostpointercapture=()=>{
+    if(ratingPointer===null)return;
+    ratingPointer=null;
+    showRating(getValue());
+  };
+  ratingInput.onblur=ratingInput.onkeydown=()=>{delete ratingControl.dataset.pointerFocus;};
+  ratingInput.oninput=()=>commitRating(Number(ratingInput.value));
+  ratingClear.onclick=()=>{
+    delete ratingControl.dataset.pointerFocus;
+    ratingInput.focus({preventScroll:true});
+    commitRating(0);
+  };
+  showRating(ratingMeta(getValue()).value);
+}
+function lastEpisodeRating(it){
+  const core=window.ReelTrackingCore;
+  const episode=core.episodeList(it).find(ep=>ep.season===Number(it.season)&&ep.number===Number(it.episode));
+  if(!episode||!core.watchedSet(it).has(core.key(episode.season,episode.number)))return '';
+  return window.ReelTrackingUI.ratingButton(it,episode.season,episode.number,core.episodeLabel(it,episode.season,episode.number),'Rate this episode');
+}
+function openUnitRating(it,host,trigger){
+  const key=trigger.dataset.unitRating;
+  let draft=it.unitRatings?.[key]||0;
+  const dialog=document.createElement('dialog');
+  dialog.className='unit-rating-dialog';
+  dialog.setAttribute('aria-labelledby','unitRatingSeries unitRatingHeading');
+  dialog.innerHTML=`<header><strong id="unitRatingSeries">${esc(it.title)}</strong><h3 id="unitRatingHeading">${esc(trigger.dataset.unitLabel)}</h3></header>
+    ${ratingPickerMarkup('unitPicker','unitScore','unitRatingHeading')}
+    <footer><button type="button" class="btn ghost" data-cancel>Cancel</button><button type="button" class="btn" data-save>Save rating</button></footer>
+    <p role="alert" hidden></p>`;
+  host.append(dialog);
+  wireRatingPicker(dialog.querySelector('.rating-picker'),()=>draft,value=>{draft=value;});
+  const heading=dialog.querySelector('.rating-heading');
+  heading.prepend(dialog.querySelector('header'));
+  dialog.querySelector('footer').prepend(dialog.querySelector('.rating-clear'));
+  dialog.onkeydown=event=>event.stopPropagation();
+  dialog.onclose=()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
+  dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  dialog.querySelector('[data-save]').onclick=async event=>{
+    const button=event.currentTarget;
+    button.disabled=true;
+    try{
+      if(cloud.user){
+        const generation=cloud.generation;
+        if(!await ensureCloudWatchTarget(it)||generation!==cloud.generation)throw Error();
+        const {error}=await cloud.client.rpc('set_unit_rating',{p_item:it.id,p_key:key,p_score:draft});
+        if(error||generation!==cloud.generation)throw Error();
+      }
+      it.unitRatings??={};
+      if(draft)it.unitRatings[key]=draft;else delete it.unitRatings[key];
+      save();
+      host.querySelectorAll('[data-unit-rating]').forEach(node=>{
+        if(node.dataset.unitRating===key)window.ReelTrackingUI.updateRatingButton(node,draft);
+      });
+      host.querySelectorAll('[data-season-rating]').forEach(indicator=>{
+        if(indicator.dataset.seasonRating!==key)return;
+        indicator.hidden=!draft;
+        indicator.firstElementChild.textContent=draft||'';
+        indicator.setAttribute('aria-label',`Season rating ${draft} out of 10`);
+      });
+      dialog.close();
+    }catch{
+      const alert=dialog.querySelector('[role=alert]');
+      alert.hidden=false;alert.textContent='Could not save this rating. Please try again.';
+      button.disabled=false;
+    }
+  };
+  dialog.showModal();
+  dialog.querySelector('input').focus();
+}
 function trackerMarkup(it){
   const {guide,available,maxSeason,maxEpisode}=progressBounds(it);
   const core=window.ReelTrackingCore,continuous=core.continuousAnime(it),total=core.episodeList(it).length,limit=continuous?total:maxEpisode;
@@ -4231,7 +4358,7 @@ function trackerMarkup(it){
       <div class="progress-ring" style="--percent:${progress.percent}" aria-hidden="true">
         <span><b class="progress-ring-watched">${progress.watched}</b><b class="progress-ring-total">${total?`/ ${total}`:'—'}</b></span>
       </div>
-      <div><small>Last watched</small><strong>${continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`}</strong></div>
+      <div class="progress-current"><small>Last watched</small><strong>${continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`}</strong><div data-last-rating>${lastEpisodeRating(it)}</div></div>
     </div>
     <div class="${continuous?'episode-only':'two'}">
       ${continuous?'':`<div class="field"><label for="trackedSeason">${esc(tr('tracking.season'))}</label><div class="progress-step"><button type="button" data-progress-step="season" data-delta="-1" aria-label="Decrease season">−</button><input id="trackedSeason" type="number" min="1" ${seasonKnown?`max="${maxSeason}"`:''} ${!seasonKnown?'disabled':''} step="1" data-f="season" value="${it.season||1}" aria-describedby="seasonLimit"><button type="button" data-progress-step="season" data-delta="1" aria-label="Increase season">+</button></div><span class="progress-limit" id="seasonLimit">${esc(seasonKnown?tr('tracking.available',{n:available?.length||maxSeason}):tr('tracking.unknown'))}</span></div>`}
@@ -4272,6 +4399,7 @@ function syncTracker(it,d){
     overview.querySelector('.progress-ring').style.setProperty('--percent',progress.percent);
     overview.querySelector('.progress-ring-watched').textContent=progress.watched;
     overview.querySelector('.progress-ring-total').textContent=total?`/ ${total}`:'—';
+    overview.querySelector('[data-last-rating]').innerHTML=lastEpisodeRating(it);
     overview.querySelector('strong').textContent=continuous?`E${core.episodeNumber(it)}`:`S${it.season||1} · E${core.episodeNumber(it)}`;
   }
   if(bar){bar.style.setProperty('--percent',progress.percent);bar.setAttribute('aria-valuenow',progress.percent);bar.nextElementSibling.textContent=total?`${progress.percent}%`:'—';}
@@ -4647,17 +4775,7 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
 
       <section class="detail-section personal-rating" aria-labelledby="personalRatingHeading">
         <h3 id="personalRatingHeading">${esc(tr('tracking.yourRating'))}</h3>
-        <div class="rating-picker" id="stars">
-          <div class="rating-heading">
-            <div class="rating-summary"><strong></strong></div>
-            <div class="rating-circle" aria-hidden="true"><svg viewBox="0 0 116 116"><defs><linearGradient id="personalRatingGradient" x1="100%" y1="0%" x2="10%" y2="100%"><stop stop-color="var(--rating-light)"/><stop offset="55%" stop-color="var(--rating-mid)"/><stop offset="100%" stop-color="var(--rating-deep)"/></linearGradient></defs><circle class="track" cx="58" cy="58" r="48"></circle><circle class="progress" cx="58" cy="58" r="48" pathLength="100"></circle></svg><div class="rating-circle-text"><strong></strong><small>OUT OF 10</small></div></div>
-          </div>
-          <div class="rating-control">
-            <div class="rating-scale" aria-hidden="true">${Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('')}<span class="rating-callout"></span></div>
-            <input type="range" id="personalRating" aria-labelledby="personalRatingHeading" min="0" max="10" step="0.5">
-          </div>
-          <button type="button" class="rating-clear" ${it.rating?'':'disabled'}>Clear rating</button>
-        </div>
+        ${ratingPickerMarkup('stars','personalRating','personalRatingHeading')}
       </section>
 
       <section class="detail-section"><h3>${esc(tr('detail.overview'))}</h3>
@@ -4890,64 +5008,16 @@ function wireDrawer(it, d){
     touch();
   });
 
-  const ratingPicker=$('#stars',d), ratingInput=$('#personalRating',ratingPicker);
-  const ratingControl=$('.rating-control',ratingPicker), ratingClear=$('.rating-clear',ratingPicker);
-  const showRating=value=>{
-    const {label}=ratingMeta(value);
-    const position=Math.max(0,value*10-5);
-    const edge=`max(2px, ${position}%)`;
-    ratingPicker.style.setProperty('--rating-position',edge);
-    ratingPicker.style.setProperty('--rating-fill',value===10?'100%':value?edge:'0%');
-    ratingPicker.style.setProperty('--rating-offset',100-value*10);
-    ratingPicker.toggleAttribute('data-empty',!value);
-    ratingInput.value=value;
-    ratingInput.setAttribute('aria-valuetext',value?`${value} out of 10, ${label}`:label);
-    $('.rating-summary strong',ratingPicker).textContent=label;
-    $('.rating-circle-text strong',ratingPicker).textContent=value||'—';
-    $('.rating-callout',ratingPicker).textContent=value||'';
-    ratingClear.disabled=!value;
-  };
-  const commitRating=value=>{
-    showRating(value);
-    if(Number(it.rating||0)===value)return;
+  wireRatingPicker($('#stars',d),()=>Number(it.rating)||0,value=>{
+    if(it.rating===value)return;
     it.rating=value;
     touch({rail:false});
+  });
+  d.onclick=event=>{
+    const trigger=event.target.closest('[data-unit-rating]');
+    if(trigger){event.preventDefault();event.stopPropagation();openUnitRating(it,d,trigger);}
   };
-  const ratingAt=event=>{
-    const bounds=ratingControl.getBoundingClientRect();
-    return Math.max(.5,Math.min(10,Math.round((event.clientX-bounds.left)/bounds.width*20+1)/2));
-  };
-  let ratingPointer=null;
-  ratingControl.onpointerdown=event=>{
-    if(!event.isPrimary||event.button!==0)return;
-    event.preventDefault();
-    ratingPointer=event.pointerId;
-    ratingControl.setPointerCapture(ratingPointer);
-    ratingControl.dataset.pointerFocus='';
-    ratingInput.focus({preventScroll:true});
-    if(event.pointerType!=='touch')showRating(ratingAt(event));
-  };
-  ratingControl.onpointermove=event=>{
-    if(event.pointerId===ratingPointer)showRating(ratingAt(event));
-  };
-  ratingControl.onpointerup=event=>{
-    if(event.pointerId!==ratingPointer)return;
-    ratingPointer=null;
-    commitRating(ratingAt(event));
-  };
-  ratingControl.onlostpointercapture=()=>{
-    if(ratingPointer===null)return;
-    ratingPointer=null;
-    showRating(Number(it.rating)||0);
-  };
-  ratingInput.onblur=ratingInput.onkeydown=()=>{delete ratingControl.dataset.pointerFocus;};
-  ratingInput.oninput=()=>commitRating(Number(ratingInput.value));
-  ratingClear.onclick=()=>{
-    delete ratingControl.dataset.pointerFocus;
-    ratingInput.focus({preventScroll:true});
-    commitRating(0);
-  };
-  showRating(ratingMeta(it.rating).value);
+
 
   $('#favBtn',d).onclick = e=>{
     it.fav=!it.fav;

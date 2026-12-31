@@ -198,6 +198,18 @@
     if(historyMode==='push')try{history.pushState({reelPage:target},'',target==='library'?'#':`#page=${target}`);}catch(e){}
     window.scrollTo({top:0,behavior:'instant'});
   }
+  function ratingButton(item,season,episode,label,caption='Rate'){
+    const key=episode==null?`s:${season}`:`e:${season}:${episode}`;
+    const score=Number(item.unitRatings?.[key])||0;
+    const action=`${score?'Edit':'Rate'} ${label}${score?', '+score+' out of 10':''}`;
+    return `<button type="button" class="unit-rating-button" data-unit-rating="${esc(key)}" data-unit-label="${esc(label)}" data-caption="${esc(caption)}" aria-haspopup="dialog" aria-label="${esc(action)}" title="${esc(action)}"><span class="unit-rating-label">${esc(score?(caption==='Rate'?'Rating: '+score:score):caption)}</span><span class="unit-rating-star" aria-hidden="true">${score?'★':'☆'}</span></button>`;
+  }
+  function updateRatingButton(button,score){
+    button.querySelector('.unit-rating-label').textContent=score?(button.dataset.caption==='Rate'?'Rating: '+score:score):button.dataset.caption;
+    button.querySelector('.unit-rating-star').textContent=score?'★':'☆';
+    button.title=`${score?'Edit':'Rate'} ${button.dataset.unitLabel}${score?', '+score+' out of 10':''}`;
+    button.setAttribute('aria-label',button.title);
+  }
   function seasonExplorer(item){
     if(!['series','anime'].includes(item.type))return '';
     const episodes=core.episodeList(item),seen=core.watchedSet(item),continuous=core.continuousAnime(item),groups=core.episodeGroups(item);
@@ -206,11 +218,11 @@
     if(!episodes.length)return `<section class="tracking-season-explorer"><h3>${heading}</h3><p class="hint">Episode information is not available yet. Refresh title details to load it.</p></section>`;
     const episodeRow=ep=>{
       const watched=seen.has(core.key(ep.season,ep.number)),number=continuous?ep.absoluteNumber:ep.number;
-      return `<div class="tracking-episode"><button type="button" data-track-episode="${ep.season}:${ep.number}" data-track-action="${watched?'unwatch':'watch'}" aria-pressed="${watched}" aria-label="${watched?'Unmark':'Mark'} ${continuous?'episode '+number:'season '+ep.season+' episode '+number} watched">${icon(watched?'check':'circle')}</button><span><b>${String(number).padStart(2,'0')}</b> ${esc(ep.title||`Episode ${number}`)}</span>${watched?`<button class="btn sm ghost" data-track-episode="${ep.season}:${ep.number}" data-track-action="rewatch">Rewatch</button>`:''}</div>`;
+      return `<div class="tracking-episode"><button type="button" data-track-episode="${ep.season}:${ep.number}" data-track-action="${watched?'unwatch':'watch'}" aria-pressed="${watched}" aria-label="${watched?'Unmark':'Mark'} ${continuous?'episode '+number:'season '+ep.season+' episode '+number} watched">${icon(watched?'check':'circle')}</button><span><b>${String(number).padStart(2,'0')}</b> ${esc(ep.title||`Episode ${number}`)}</span>${ratingButton(item,ep.season,ep.number,continuous?`Episode ${number}`:`Season ${ep.season} · Episode ${number}`)}${watched?`<button class="btn sm ghost" data-track-episode="${ep.season}:${ep.number}" data-track-action="rewatch">Rewatch</button>`:''}</div>`;
     };
     return `<section class="tracking-season-explorer"><div class="tracking-section-head"><h3>${esc(heading)}</h3><span>${core.progress(item).watched} / ${episodes.length} watched</span></div>${continuous?`<p class="hint tracking-arc-note">${esc(t('arcNote'))}${core.animeProfile(item)?` <a href="${esc(core.animeProfile(item).source)}" target="_blank" rel="noopener noreferrer">${esc(t('arcGuide'))}${icon('arrow-up-right')}</a>`:' '+esc(t('noArcs'))}</p>`:''}<label class="tracking-backdate">Watched on (optional)<input type="datetime-local" data-track-watched-at></label>${groups.map(group=>{
       const count=group.episodes.filter(ep=>seen.has(core.key(ep.season,ep.number))).length;
-      return `<details class="tracking-season" data-episode-group="${group.id}"><summary><span class="tracking-group-name">${esc(group.label==='Additional episodes'?t('additional'):group.label)}${continuous?`<span class="tracking-arc-range">${esc(t('range',{start:group.start,end:group.end??group.episodes.at(-1).absoluteNumber}))}${group.end==null?' · '+esc(t('arcOngoing')):''}</span>`:''}</span><small>${count} / ${group.episodes.length} watched</small>${icon('chevron-down')}</summary>${!continuous&&Array.isArray(item.seasonGuide)?`<div class="tracking-season-actions"><button class="btn sm ghost" data-track-season="${group.season}" data-track-action="watch">Mark season watched</button><button class="btn sm ghost" data-track-season="${group.season}" data-track-action="unwatch">Clear season</button></div>`:''}<div class="tracking-episode-list">${group.episodes.map(episodeRow).join('')}</div></details>`;
+      return `<details class="tracking-season" data-episode-group="${group.id}"><summary><span class="tracking-group-name">${esc(group.label==='Additional episodes'?t('additional'):group.label)}${continuous?`<span class="tracking-arc-range">${esc(t('range',{start:group.start,end:group.end??group.episodes.at(-1).absoluteNumber}))}${group.end==null?' · '+esc(t('arcOngoing')):''}</span>`:''}</span>${!continuous&&Array.isArray(item.seasonGuide)?ratingButton(item,group.season,null,group.label):''}<small>${count} / ${group.episodes.length} watched</small>${icon('chevron-down')}</summary>${!continuous&&Array.isArray(item.seasonGuide)?`<div class="tracking-season-actions"><button class="btn sm ghost" data-track-season="${group.season}" data-track-action="watch">Mark season watched</button><button class="btn sm ghost" data-track-season="${group.season}" data-track-action="unwatch">Clear season</button></div>`:''}<div class="tracking-episode-list">${group.episodes.map(episodeRow).join('')}</div></details>`;
     }).join('')}</section>`;
   }
   function init(bridge){
@@ -293,5 +305,5 @@
     const initial=/^#page=(home|calendar|activity|stats)$/.exec(location.hash)?.[1]||'library';navigate(initial,{historyMode:'none'});
     root.addEventListener('popstate',()=>{const target=/^#page=(home|calendar|activity|stats)$/.exec(location.hash)?.[1]||'library';navigate(target,{historyMode:'none'});});
   }
-  root.ReelTrackingUI={init,navigate,refresh:render,seasonExplorer,artworkFor:item=>historyArtwork(item,{mediaType:item.type}),get page(){return page}};
+  root.ReelTrackingUI={init,navigate,refresh:render,ratingButton,updateRatingButton,seasonExplorer,artworkFor:item=>historyArtwork(item,{mediaType:item.type}),get page(){return page}};
 })(window);

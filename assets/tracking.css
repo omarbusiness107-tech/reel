@@ -143,3 +143,102 @@ html[dir=rtl] .tracking-history-meta{padding-right:0;padding-left:34px}html[dir=
 .tracking-person-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:12px;border-top:1px solid var(--line);padding:11px 0;color:var(--fg);text-align:left}.tracking-person-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tracking-person-row b{font-variant-numeric:tabular-nums;color:var(--fg3)}.tracking-person-row svg{width:15px;height:15px;color:var(--fg3)}.tracking-person-row:hover span{text-decoration:underline}
 .tracking-metric-toggle{width:max-content;max-width:100%;margin-bottom:12px}.tracking-stats-lower{margin-top:16px}.tracking-genre-row{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr) 28px;align-items:center;gap:12px;margin:14px 0;font-size:13px}.tracking-genre-row>div{height:7px;border-radius:99px;background:var(--bg2);overflow:hidden}.tracking-genre-row i{display:block;height:100%;border-radius:inherit;background:var(--accent)}.tracking-genre-row b{text-align:right;font-variant-numeric:tabular-nums}.tracking-heatmap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,9px);grid-auto-columns:9px;gap:3px;max-width:100%;overflow:auto;padding:5px 0 12px}.tracking-heatmap span{display:block;width:9px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--accent) var(--heat),var(--bg2));cursor:help}
 @media(max-width:640px){.tracking-cal-weekdays,.tracking-calendar,.tracking-calendar-key{display:none}.tracking-agenda{display:block}}
+.unit-rating-button{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-width:44px;min-height:44px;padding:0 .55rem;border:0;border-radius:10px;background:transparent;color:var(--fg2);cursor:pointer;font:inherit;font-size:.85rem}
+.unit-rating-button .unit-rating-star{display:grid;place-items:center;width:1.35em;height:1.35em;font-size:1.3rem;line-height:1;color:var(--accent)}
+.unit-rating-label:empty{display:none}
+.season-rating-indicator{display:inline-flex;align-items:center;gap:4px;color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums}
+.season-rating-indicator span:last-child{color:var(--accent)}
+.season-rating-indicator[hidden]{display:none}
+.unit-rating-button:is(:hover,:focus-visible){background:var(--panel);color:var(--fg)}
+.unit-rating-dialog{width:min(42rem,calc(100% - 2rem));max-height:90dvh;margin:auto;padding:clamp(16px,4vw,28px);border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--fg);box-shadow:0 24px 80px #0008}
+.unit-rating-dialog::backdrop{background:#080911bd}
+.unit-rating-dialog header small{display:block;color:var(--fg);font-size:1rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.unit-rating-dialog h3{margin:.4rem 0 1.25rem;color:var(--fg);font:600 clamp(1.6rem,4vw,2rem)/1.1 "Reel Display",sans-serif;overflow-wrap:anywhere}
+.unit-rating-dialog .rating-picker{border:0;padding:0}
+.unit-rating-dialog footer{display:flex;justify-content:flex-end;gap:.65rem;margin-top:1rem}
+
+.progress-overview .progress-current{min-width:0;display:grid;justify-items:center;text-align:center}
+.progress-overview{gap:clamp(24px,3vw,36px)}
+.progress-overview [data-last-rating]{flex-shrink:0}
+@media(max-width:400px){.progress-overview{gap:24px}.progress-overview .progress-ring{width:72px}.progress-overview .progress-ring span{width:59px}.progress-overview strong{font-size:28px}.progress-overview [data-last-rating] .unit-rating-button{padding-inline:4px;font-size:.75rem}}
+
+.unit-rating-dialog .rating-heading{padding-inline-start:0}
+.unit-rating-dialog .rating-circle{--rating-circle-size:clamp(82px,22vw,100px)}
+.unit-rating-dialog .rating-summary strong{font-size:clamp(28px,6vw,36px)}
+.unit-rating-dialog .rating-control{padding-top:30px}
+.unit-rating-dialog .rating-clear{margin-block-start:4px}
+.unit-rating-dialog footer{margin-top:2px}
+
+.unit-rating-dialog .rating-heading{grid-template-areas:"title score" "summary score";gap:6px 18px}
+.unit-rating-dialog header{grid-area:title;align-self:end;min-width:0}
+#unitRatingSeries{display:block;font:600 clamp(26px,4vw,40px)/1.08 "Reel Display",sans-serif;overflow-wrap:anywhere}
+.unit-rating-dialog #unitRatingHeading{margin:.35rem 0 0;font-weight:700;line-height:1.3;font-family:inherit;font-size:1rem;color:#cfb8ff}
+.unit-rating-dialog .rating-summary{grid-area:summary;align-self:start}
+.unit-rating-dialog .rating-summary strong{font-weight:600;line-height:1.4;font-family:inherit;font-size:.85rem;color:var(--fg2)}
+.unit-rating-dialog .rating-circle{grid-area:score}
+.unit-rating-dialog footer{align-items:center;flex-wrap:wrap;margin-top:12px;gap:6px}
+.unit-rating-dialog footer .rating-clear{margin:0;margin-inline-end:auto;padding-inline:6px}
+
+.unit-rating-dialog header{display:flex;align-items:baseline;gap:.75rem;flex-wrap:wrap}
+.unit-rating-dialog #unitRatingHeading{margin:0}
+
+.tracking-episode .unit-rating-button{flex:none;line-height:1;padding-inline:10px}
+.tracking-season summary .season-rating-indicator{margin-inline-start:auto}
+.tracking-season summary .season-rating-indicator:not([hidden])+small{margin-inline-start:0}
+
+.tracking-season summary .unit-rating-button{flex:none;gap:2px;padding:0 8px;margin-inline-start:0}
+.tracking-episode .unit-rating-button{gap:2px;padding:0 8px}
+.tracking-season .unit-rating-star{width:auto;height:auto;line-height:1}
+.tracking-season .unit-rating-label{line-height:1}
+.tracking-season summary small{margin-inline-start:auto}
+
+.tracking-season .unit-rating-button{gap:4px}
+.tracking-season .unit-rating-label{transform:translateY(1px)}
+
+.tracking-season .unit-rating-label{font-size:1.05rem;font-weight:700;line-height:1;transform:translateY(1px)}
+
+.progress-current [data-last-rating] .unit-rating-button {
+  padding-inline: 12px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--fg);
+}
+.progress-current [data-last-rating] .unit-rating-button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 27%, var(--panel));
+}
+.tracking-season .unit-rating-label {
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+
+.progress-current [data-last-rating] .unit-rating-button {
+  gap: 4px;
+  line-height: 1;
+}
+.progress-current [data-last-rating] .unit-rating-star {
+  width: auto;
+  height: 1em;
+  font-size: 1em;
+}
+.tracking-season summary .unit-rating-button,
+.tracking-episode .unit-rating-button {
+  margin-inline-start: 6px;
+  margin-inline-end: 6px;
+  min-height: 38px;
+  padding-block: 2px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.tracking-season summary .unit-rating-button:is(:hover, :focus-visible),
+.tracking-episode .unit-rating-button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+@media (max-width: 480px) {
+  .tracking-season summary .unit-rating-button,
+  .tracking-episode .unit-rating-button {
+    margin-inline: 3px;
+  }
+}
+
+.tracking-season summary .unit-rating-button {
+  margin-inline-start: clamp(10px, 1.4vw, 18px);
+}

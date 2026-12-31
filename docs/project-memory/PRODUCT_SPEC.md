@@ -1,11 +1,37 @@
 # Reel product specification
 
-Last verified: 2026-10-28 (Continue shelf/dialog; other sections last verified 2026-10-16)
-Repository/branch: Reel / main
+Last verified: 2026-12-27 (web title, season, and episode ratings); native Discover shelves and Ask Reel pick review verified 2026-12-15
+Repository/branch: Reel / codex/reel-cinema-journal; web baseline from main
 Verified against: current working tree
 Purpose: Intended product behavior, with emphasis on the recommendation experience.
 
 ## Product behavior
+
+In web Title Details, the personal rating slider supports half-point scores through 10 by tap, drag, and keyboard. A purple track and score circle reflect the rating, and Clear rating returns the title to Unrated. Personal scores use the existing private library storage.
+
+Series and anime episode rows open an optional half-point rating dialog. Season groups offer a separate season score, and Your progress links to the current watched episode. Save commits the selected score independently of watch history and the overall title score. Signed-in scores belong to the private library entry.
+
+
+In web Title Details, Your tags stays visible with Notes. Users can add suggested or custom tags, rename or remove tags from the current title, and choose a color. Tags remain private strings for compatibility with the mobile library. Colors are private interface preferences shared by tags with the same name.
+
+Native Discover starts with featured artwork and organizes catalog results as horizontal shelves. In Ask Reel, users can swipe picks, use Save or Skip, navigate directly to any pick, and open Details. Saves add suggested titles to the account library. Skips apply for the current Ask Reel session.
+
+Native Discover offers a featured title, Continue, catalog collections, interest-scoped recommendations, and paginated browsing. You groups favorites, monthly activity, journal shortcuts, account and appearance settings. Activity offers History and Upcoming, with real local-day groups and accessible editing. Existing reading records retain their unit and private cursor. New manga and manhwa catalog browsing is disabled by default pending provider use clearance.
+
+The Android Cinema journal design puts a catalog spotlight and Ask entry at the top of Discover. The native Ask Reel options offer Mix or My library and retain Any watch, Films, TV, Anime, and the one/three pick controls. Guide me begins a request in the same conversation. Each response keeps its explanation, selected pick and submitted scope. Cancel and Retry retain the submitted request in memory. New chat clears the transcript and keeps its current options. Account changes clear the conversation.
+
+The native Library filters titles by status and private collection tags. Collection tiles are derived from saved titles. Title Details expose private rating and notes editors and show available episode facts in a sheet. Activity groups distinct dated events by local day and edits dates individually. Calendar has a month and agenda view over the same date sources. Viewing insights label counted runtime as Known viewing time and expose the last two weeks of activity through day controls and a data list.
+
+Native 1.0.2 presents title details with one poster beside facts (stacked at large font sizes), horizontal swipeable cast circles with full names, and a responsive library poster grid with the existing search/status/collection controls and private progress. Actor taps open dedicated provider-qualified profiles, preserving known portrait/name and the originating public work even when optional credits fail. Real source portraits are preferred; unavailable photos use an honest silhouette. Profiles show available birth/country/profession facts and source links; credits are explicitly incomplete rather than invented.
+
+
+The Android client adds native Discover / Ask Reel / Search / Library / You tabs, onboarding, existing-account sign-in/registration/recovery, poster and person details, watchlists/saved picks, private notes/ratings/collection tags, dated movie/episode actions, activity date editing, calendar, viewing statistics, local dark/light/system appearance and optional haptics. Lumi is an original contextual character. The website and existing user data remain authoritative and compatible.
+
+Native 1.0.1 broadens movie search with a second public IMDb source and shows results independently of slow catalog responses. Posters retry alternate URLs and recover by exact provider identity; a title is not hidden when artwork is unavailable. The visible Back control and Android Back share a policy: return through existing screen/tab history, otherwise go to Discover; allow the OS exit action only at Home with no history. Predictive-back opt-in is disabled for compatibility; physical-device confirmation remains tracked in the mobile verification report.
+
+Ask combines existing guided questions, accumulated intent, real catalog retrieval and the authenticated recommendation API. Clarification is bounded, shown picks are excluded, regeneration is supported, and fallback is labeled catalog matching. Conversation history exists only within the open app session. Rating-based affinity is opt-in and needs at least three ratings of 8–10. Search separates titles and people, preserves saved state during deduplication, and stores account-scoped recent queries locally.
+
+Native statistics use dated viewing events and exclude undated baseline progress/reading. The initial release calendar uses available TVMaze episode dates; missing Kitsu-only guides and unknown dates stay explicit. Reading entries remain visible but native chapter/page actions are outside this movie/TV client. Google provider, push delivery, account deletion, service availability and server chat persistence are not invented. Device verification and APK evidence are tracked in `docs/mobile-verification.md`.
 
 The library's Continue shelf includes every `going` title across media types. Drag handles support mouse and touch reordering; arrow keys, Home/End, and explicit earlier/later buttons in View all provide non-drag alternatives. A manually chosen order is stored in `ui.continueOrder` through the existing guest/account preference persistence, without changing title timestamps, watch/read progress, or History. Unordered new titles remain visible after manually ordered titles; removed/inactive IDs are ignored. The View all button opens a centered native dialog with a blurred backdrop, a searchable full list, cover art, current position, resume time, basic metadata, notes preview, and existing progress/Finish actions. Clickable titles open full Details without a separate Details button. Compact cards distinguish a larger current season/episode from smaller completed/all episode counts, without the trailing word “watched.” Counts derive from the released episode guide and checked/baseline progress, not from the episode cursor alone; continuous anime show absolute episode numbers without calendar-year seasons. Reading positions and totals use page/chapter units. The dialog expands to 1360px by 860px within the viewport, with compact chrome, a shared action/reorder footer, two columns on desktop and one on mobile, and the same saved order as the shelf. Closing restores focus; opening Details closes the popup first. Account changes close the popup and render only the new account's list. Reordering cancels on Escape, pointer cancellation, window blur, or a refresh/account change. Keyboard announcements, pointer handles that do not hijack normal scrolling, light/dark themes, reduced motion, and English/French/Arabic copy are supported. Home's separate next-episode preview is unchanged.
 

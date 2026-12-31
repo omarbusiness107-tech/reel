@@ -1,0 +1,58 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f2f3fc; background: #101117; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1200px; margin: auto; padding: clamp(20px, 5vw, 64px); }
+header { margin-bottom: 36px; }
+header p, article p { color: #bcc0d1; }
+.eyebrow { color: #a1abff; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 750; }
+h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1; margin: 10px 0 16px; letter-spacing: -.055em; }
+.concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+article { min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: 16px; padding: clamp(16px, 3vw, 26px); border: 1px solid #313442; border-radius: 20px; background: #181a23; }
+h2 { font-size: 1.18rem; margin: 0 0 6px; }
+article p { margin: 0; font-size: .88rem; line-height: 1.5; }
+small { color: #a1abff; margin-inline-end: 7px; font-variant-numeric: tabular-nums; }
+.demo { display: grid; align-content: center; gap: 14px; min-height: 150px; }
+.score { font-size: 2.2rem; font-weight: 780; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.score::after { content: ' / 10'; color: #bcc0d1; font-size: .8rem; letter-spacing: normal; }
+button, select { cursor: pointer; color: inherit; border: 1px solid #42475b; background: #222533; border-radius: 9px; min-height: 44px; font: inherit; font-size: .85rem; padding: 6px 12px; }
+button:hover { background: #313756; }
+button[aria-pressed="true"] { color: #fff; background: #454eb9; border-color: #a1abff; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #a1abff; outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: default; }
+input { accent-color: #8894ff; }
+.horizontal { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.scale button { padding-inline: 2px; }
+.slider { width: 100%; margin: 0; min-height: 44px; }
+.ticks { display: flex; justify-content: space-between; color: #b8bdd0; font-size: .75rem; }
+.ring { --fill: 85%; display: grid; place-content: center; justify-items: center; width: 100px; height: 100px; padding: 8px; border-radius: 50%; background: radial-gradient(closest-side, #181a23 81%, transparent 82%), conic-gradient(#8894ff var(--fill), #393d50 0); }
+.ring .score { font-size: 1.9rem; }
+.ring .score::after { display: block; text-align: center; margin-top: 4px; }
+.ring-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.nudge button { min-width: 44px; }
+label { display: grid; gap: 6px; font-size: .8rem; color: #d6d9e8; }
+.number { width: 7ch; min-height: 44px; border: 1px solid #42475b; border-radius: 9px; background: #222533; color: inherit; padding: 8px; font: inherit; }
+.segments { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.segments button { padding: 4px; }
+.combo-gallery { display: grid; gap: 22px; }
+.combo-gallery article { background: transparent; padding: 0; border: 0; gap: 12px; margin-bottom: 12px; }
+.combo { display: grid; gap: 16px; padding: clamp(12px, 3vw, 24px); border: 1px solid #313442; border-radius: 16px; background: #181a23; }
+.combo-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.combo-header b { font-size: 1.05rem; }
+.combo-numbers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(2px, .7vw, 8px); }
+.combo-numbers button { min-width: 0; padding-inline: 0; border-radius: 6px; font-variant-numeric: tabular-nums; font-weight: 650; }
+.combo-numbers button[data-filled]:not([aria-pressed="true"]) { background: #2a3050; border-color: #414d7e; }
+.combo-numbers button[data-filled]:hover { background: #3f497a; }
+.combo-slider { min-width: 0; }
+.combo-precision .combo-slider { padding: 0 12px 10px; background: #202434; border-radius: 12px; }
+.combo-side { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.combo-controls { display: grid; gap: 12px; min-width: 0; }
+.combo-tray { display: grid; gap: 4px; padding: 8px; border-radius: 10px; background: #202434; }
+.combo-tray .combo-slider { padding: 0 4px 6px; }
+.combo-center > .ring { justify-self: center; }
+.combo-center .combo-controls { width: min(100%, 680px); justify-self: center; }
+@media (max-width: 600px) {
+  .combo-side { grid-template-columns: minmax(0, 1fr); }
+  .combo-side > .ring { justify-self: start; }
+  .combo-numbers button { font-size: .75rem; }
+}

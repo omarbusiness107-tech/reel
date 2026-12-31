@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Reel",
+    "slug": "reel-android",
+    "version": "1.0.2",
+    "orientation": "default",
+    "scheme": "reel",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#101113",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "app.reel.discovery",
+      "versionCode": 3,
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#101113",
+        "foregroundImage": "./assets/icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/icon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#101113",
+          "image": "./assets/icon.png",
+          "imageWidth": 144,
+          "resizeMode": "contain"
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5bd9f6b0-135a-45ef-87c7-de03c3290d3e"
+      }
+    },
+    "owner": "omarinox"
+  }
+}

@@ -9,7 +9,7 @@
     'id', 'titleId', 'userId', 'status', 'rating', 'fav', 'favorite',
     'season', 'episode', 'page', 'chapter', 'stoppedAtSec', 'notes', 'tags',
     'added', 'updated', 'finished', 'startedAt', 'completedAt', 'lastInteractionAt',
-    'watchedEpisodes'
+    'watchedEpisodes', 'unitRatings'
   ]);
   const transientKeys = new Set(['episodeCatalog']);
 
@@ -97,33 +97,6 @@
 
   const millis = value => value ? new Date(value).valueOf() : null;
 
-  function restoreEpisodeCursor(item) {
-    if ((item.type !== 'series' && item.type !== 'anime') || !item.watchedEpisodes) return;
-    if (!item.watchedEpisodes.length) {
-      item.episode = 0;
-      return;
-    }
-
-    let latestSeason = 0;
-    let latestEpisode = 0;
-    for (const key of item.watchedEpisodes) {
-      const match = typeof key === 'string' && /^([1-9]\d*):([1-9]\d*)$/.exec(key);
-      if (!match) continue;
-      const season = Number(match[1]);
-      const episode = Number(match[2]);
-      if (!Number.isSafeInteger(season) || !Number.isSafeInteger(episode)) continue;
-      if (season > latestSeason || (season === latestSeason && episode > latestEpisode)) {
-        latestSeason = season;
-        latestEpisode = episode;
-      }
-    }
-    // The watch RPC updates the checked episodes. Keep the legacy cursor only
-    // when the list is unreadable or the user has explicitly moved to a new season at episode zero.
-    if (!latestSeason || (item.episode === 0 && item.season > latestSeason)) return;
-    item.season = latestSeason;
-    item.episode = latestEpisode;
-  }
-
   function fromRow(row) {
     const title = row.title || row.titles || {};
     const metadata = title.metadata && typeof title.metadata === 'object' ? title.metadata : {};
@@ -152,6 +125,7 @@
       page: Number(row.current_page) || 0,
       chapter: Number(row.current_chapter) || 0,
       stoppedAtSec: Number(row.stopped_at_sec) || 0,
+      unitRatings: row.unit_ratings || {},
       watchedEpisodes: Array.isArray(row.watched_episodes) ? row.watched_episodes : null,
       notes: row.notes || '',
       tags: Array.isArray(row.tags) ? row.tags : [],
@@ -160,7 +134,19 @@
       added: millis(row.created_at) || Date.now(),
       updated: millis(row.last_interaction_at || row.updated_at) || Date.now()
     };
-    restoreEpisodeCursor(item);
+    if (['series', 'anime'].includes(item.type) && item.watchedEpisodes) {
+      const positions = item.watchedEpisodes.map(value => /^(\d+):(\d+)$/.exec(String(value)))
+        .filter(match => match && Number(match[2]) > 0)
+        .map(match => ({ season: Number(match[1]), episode: Number(match[2]) }))
+        .sort((a, b) => a.season - b.season || a.episode - b.episode);
+      const last = positions.at(-1);
+      if (last && !(item.episode === 0 && item.season > last.season)) {
+        item.season = last.season;
+        item.episode = last.episode;
+      } else if (!item.watchedEpisodes.length) {
+        item.episode = 0;
+      }
+    }
     return item;
   }
 
