@@ -2513,7 +2513,7 @@ async function pushCloud(force=false){
 function scheduleCloudSync(){
   if(!cloud.client || !cloud.user) return;
   clearTimeout(cloud.timer);
-  cloud.timer = setTimeout(pushCloud, 900);
+  cloud.timer = setTimeout(()=>{if(!trackingPending.size)void pushCloud();}, 900);
 }
 async function setCloudUser(user){
   const next=user||null,changed=cloud.user?.id!==next?.id||!cloud.resolved;
@@ -2833,10 +2833,10 @@ function completeProgress(it){
   it.stoppedAtSec=0;
   return true;
 }
-async function changeItemStatus(it,status){
+async function changeItemStatus(it,status,onPreview){
   if(!STATUS[status]||trackingPending.has(it.id)) return false;
   if(status==='done' && it.type==='movie'){
-    return applyTrackingAction(it,[{runtime:Number.isFinite(Number(it.runtime))?Number(it.runtime):null}]);
+    return applyTrackingAction(it,[{runtime:Number.isFinite(Number(it.runtime))?Number(it.runtime):null}],'watch',new Date().toISOString(),onPreview);
   }
   if(status==='done' && ['manga','manhwa','book'].includes(it.type))return applyChapterProgress(it,Number(it.type==='book'?it.pages:it.chapters)||Number(it.type==='book'?it.page:it.chapter)||0,{complete:true});
   if(['done','waiting'].includes(status) && isEpisodic(it)){
@@ -2844,7 +2844,7 @@ async function changeItemStatus(it,status){
     if(!await ensureProgressMeta(it)){ toast(tr('tracking.unavailable')); return false; }
     const core=window.ReelTrackingCore,last=core.episodeList(it).at(-1);
     if(!last){toast(tr('tracking.noEpisodes'));return false;}
-    return applyEpisodeCursor(it,{season:last.season,episode:core.continuousAnime(it)?last.absoluteNumber:last.number},{status});
+    return applyEpisodeCursor(it,{season:last.season,episode:core.continuousAnime(it)?last.absoluteNumber:last.number},{status,onPreview});
   }else if(status==='done') completeProgress(it);
   if(!state.items.includes(it)) return false;
   it.status=status; it.finished=status==='done'?now():null; it.updated=now(); save();
@@ -2915,7 +2915,7 @@ async function bump(it, n){
 }
 
 const trackingPending=new Set();
-async function applyEpisodeCursor(it,position,{status}={}){
+async function applyEpisodeCursor(it,position,{status,onPreview}={}){
   if(!personalActionsReady()||trackingPending.has(it.id)||!isEpisodic(it)||!Number.isFinite(Number(position.episode)))return false;
   const generation=cloud.generation,originalId=it.id;
   let previous;
@@ -2924,7 +2924,7 @@ async function applyEpisodeCursor(it,position,{status}={}){
     clearTimeout(cloud.timer);
     if(cloud.syncPromise)await cloud.syncPromise;
     if(generation!==cloud.generation||!state.items.includes(it))return false;
-    if(cloud.user&&!await ensureCloudWatchTarget(it))throw new Error('Title is still syncing');
+    if(cloud.user&&!it.titleId&&!await ensureCloudWatchTarget(it))throw new Error('Title is still syncing');
     if(!await ensureProgressMeta(it)||!window.ReelTrackingCore.episodeList(it).length)throw new Error('Episode guide unavailable');
     if(generation!==cloud.generation||!state.items.includes(it))return false;
     trackingPending.add(it.id);
@@ -2932,6 +2932,7 @@ async function applyEpisodeCursor(it,position,{status}={}){
     const fields=window.ReelTrackingCore.cursorProgress(it,position);
     const nextStatus=status||(!fields.watchedEpisodes.length?'want':['want','suggested','done','waiting'].includes(it.status)?'going':it.status);
     Object.assign(it,fields,{status:nextStatus,finished:nextStatus==='done'?now():null,stoppedAtSec:0,updated:now()});
+    onPreview?.();
     if(cloud.user){
       // Owner-only private row, not shared catalog metadata. Numeric edits do
       // not create invented dated watch events, even for 1,000+ episodes.
@@ -3024,15 +3025,31 @@ async function ensureCloudWatchTarget(it){
   }
   return true;
 }
-async function applyTrackingAction(it,entries,action='watch',watchedAt=new Date().toISOString()){
+async function applyTrackingAction(it,entries,action='watch',watchedAt=new Date().toISOString(),onPreview){
   if(!personalActionsReady()||trackingPending.has(it.id))return false;
   if(!['watch','unwatch','rewatch'].includes(action)||!['movie','series','anime'].includes(it.type))return false;
-  if(cloud.user){
-    try{
-      if(!await ensureCloudWatchTarget(it)){toast('Your library is still syncing. Try again shortly.');return false;}
-    }catch(error){console.warn('watch target lookup failed',error);toast('Could not find this title in your account library. Try again.');return false;}
+  const originalId=it.id,generation=cloud.generation;
+  trackingPending.add(originalId);
+  try{
+    clearTimeout(cloud.timer);
+    if(cloud.syncPromise)await cloud.syncPromise;
+    if(generation!==cloud.generation||!state.items.includes(it))return false;
+    if(cloud.user&&!it.titleId&&!await ensureCloudWatchTarget(it))throw new Error('Title is still syncing');
+    if(generation!==cloud.generation||!state.items.includes(it))return false;
+    trackingPending.add(it.id);
+    if(isEpisodic(it)&&!seasonGuide(it)&&!await ensureProgressMeta(it)){toast(tr('tracking.unavailable'));return false;}
+    return await commitTrackingAction(it,entries,action,watchedAt,generation,onPreview);
+  }catch(error){
+    console.warn('watch action failed',error);
+    if(generation===cloud.generation)toast('Watch progress could not be saved. Try again.');
+    return false;
+  }finally{
+    trackingPending.delete(originalId);
+    trackingPending.delete(it.id);
+    if(generation===cloud.generation)save();
   }
-  if(isEpisodic(it)&&!await ensureProgressMeta(it)){toast(tr('tracking.unavailable'));return false;}
+}
+async function commitTrackingAction(it,entries,action,watchedAt,generation,onPreview){
   const core=window.ReelTrackingCore;
   const released=isEpisodic(it)?new Set(core.episodeList(it).map(ep=>core.key(ep.season,ep.number))):null;
   if(isEpisodic(it)&&entries.some(ep=>!released.has(core.key(ep.season,ep.number)))){toast('Only released episodes can be marked watched.');return false;}
@@ -3062,20 +3079,31 @@ async function applyTrackingAction(it,entries,action='watch',watchedAt=new Date(
     }else if(it.status==='done')it.status='going';
   }
   it.updated=now();
-  trackingPending.add(it.id);refreshLibrarySurfaces({counts:true});window.ReelTrackingUI?.refresh();
-  if(cloud.user){
-    const requestId=crypto.randomUUID();
-    const {error}=await cloud.client.rpc('apply_watch_action',{p_user_title_id:it.id,p_entries:entries,p_action:action,p_request_id:requestId,p_watched_at:watchedAt,p_baseline:baseline});
-    if(error){
-      Object.assign(it,{watchedEpisodes:old.watchedEpisodes,status:old.status,season:old.season,episode:old.episode,finished:old.finished,updated:old.updated});state.events=old.events;
-      toast('Watch progress could not be saved. Try again.');console.warn('watch action failed',error);
-      trackingPending.delete(it.id);refreshLibrarySurfaces({counts:true});window.ReelTrackingUI?.refresh();return false;
+  onPreview?.();
+  if(!onPreview){refreshLibrarySurfaces({counts:true});window.ReelTrackingUI?.refresh();}
+  if(!cloud.user)return true;
+  try{
+    const {error}=await cloud.client.rpc('apply_watch_action',{p_user_title_id:it.id,p_entries:entries,p_action:action,p_request_id:crypto.randomUUID(),p_watched_at:watchedAt,p_baseline:baseline});
+    if(error)throw error;
+  }catch(error){
+    if(generation===cloud.generation&&state.items.includes(it)){
+      const {events:previousEvents,...previousFields}=old;
+      Object.assign(it,previousFields);
+      state.events=state.events.filter(event=>event.titleId!==it.id).concat(previousEvents.filter(event=>event.titleId===it.id));
+      if(!onPreview){refreshLibrarySurfaces({counts:true});window.ReelTrackingUI?.refresh();}
     }
-    const result=await cloud.client.from('watch_events').select(WATCH_EVENT_FIELDS).eq('user_title_id',it.id).order('watched_at',{ascending:false});
-    if(!result.error){state.events=state.events.filter(event=>event.titleId!==it.id).concat((result.data||[]).map(mapWatchEvent));}
+    throw error;
   }
-  trackingPending.delete(it.id);save();window.ReelTrackingUI?.refresh();return true;
+  if(generation!==cloud.generation)return false;
+  // Reconcile server event IDs for Activity and undo without blocking the preview.
+  try{
+    const result=await cloud.client.from('watch_events').select(WATCH_EVENT_FIELDS).eq('user_title_id',it.id).order('watched_at',{ascending:false});
+    if(!result.error&&generation===cloud.generation)state.events=state.events.filter(event=>event.titleId!==it.id).concat((result.data||[]).map(mapWatchEvent));
+  }catch(error){console.warn('watch history refresh failed',error);}
+  if(!onPreview)window.ReelTrackingUI?.refresh();
+  return generation===cloud.generation;
 }
+
 function hues(s){
   let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
   return [h%360, (h>>9)%360];
@@ -4312,6 +4340,11 @@ function openUnitRating(it,host,trigger){
   heading.prepend(dialog.querySelector('header'));
   dialog.querySelector('footer').prepend(dialog.querySelector('.rating-clear'));
   dialog.onkeydown=event=>event.stopPropagation();
+  dialog.onclick=event=>{
+    if(event.target!==dialog||dialog.querySelector('[data-save]').disabled)return;
+    const bounds=dialog.getBoundingClientRect();
+    if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();
+  };
   dialog.onclose=()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
   dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
   dialog.querySelector('[data-save]').onclick=async event=>{
@@ -4413,12 +4446,49 @@ function syncTracker(it,d){
   if(episode)episode.textContent=bounds.guide?continuous?tr('tracking.available',{n:total}):tr('tracking.seasonEpisodes',{n:bounds.maxEpisode||0,s:it.season||1}):tr('tracking.unknown');
   const next=d.querySelector('#nextSeason'),bumpButton=d.querySelector('#quickBump');
   if(next)next.disabled=!bounds.available?.some(s=>s.number>it.season);
-  if(bumpButton&&isEpisodic(it))bumpButton.disabled=!core.progress(it).next||trackingPending.has(it.id);
+  if(bumpButton&&isEpisodic(it))bumpButton.disabled=!core.progress(it).next||(trackingPending.has(it.id)&&!quickEpisodeQueues.has(it));
   const message=d.querySelector('#trackingFeedback');
   if(message)message.textContent=bounds.guide?continuous?tr('tracking.arcHelp'):tr('tracking.verified',{source:it.progressSource||it.sourceName||'Catalog'}):tr('tracking.unavailable');
 }
+const quickEpisodeQueues=new WeakMap();
+async function queueQuickEpisode(it,drawer,button){
+  const existing=quickEpisodeQueues.get(it);
+  if(trackingPending.has(it.id)&&!existing)return;
+  animateControlFeedback(button);
+  if(existing){
+    existing.count++;
+    if(drawer.isConnected&&openId===it.id)$('#trackingFeedback',drawer).textContent=`${existing.count} queued to save`;
+    return;
+  }
+  const queue={count:1};
+  quickEpisodeQueues.set(it,queue);
+  const isOpen=()=>drawer.isConnected&&openId===it.id;
+  try{
+    while(queue.count&&state.items.includes(it)){
+      const core=window.ReelTrackingCore;
+      const watched=core.watchedSet(it);
+      const entries=core.episodeList(it).filter(ep=>!watched.has(core.key(ep.season,ep.number))).slice(0,queue.count);
+      queue.count=0;
+      if(!entries.length)break;
+      const saved=await applyTrackingAction(it,entries.map(ep=>({season:ep.season,number:ep.number,runtime:ep.runtime||it.runtime})),'watch',new Date().toISOString(),()=>{
+        if(!isOpen())return;
+        syncTracker(it,drawer);
+        $('#trackingFeedback',drawer).textContent='Saving progress…';
+      });
+      if(!saved)break;
+    }
+  }finally{
+    quickEpisodeQueues.delete(it);
+    if(isOpen()){
+      syncTracker(it,drawer);syncEpisodeExplorer(it,drawer);syncAutomaticProgress(it,drawer);
+      $$('#statusSeg [data-status]',drawer).forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.status===it.status)));
+    }
+    refreshLibrarySurfaces({counts:true});window.ReelTrackingUI?.refresh();
+  }
+}
 function wireProgressButtons(it,d){
   const qb=$('#quickBump',d);if(qb)qb.onclick=async()=>{
+    if(isEpisodic(it)){await queueQuickEpisode(it,d,qb);return;}
     qb.disabled=true;await bump(it,it.type==='book'?10:1);qb.disabled=false;
     if(!d.isConnected||openId!==it.id)return;
     const field=it.type==='book'?'page':['manga','manhwa'].includes(it.type)?'chapter':'episode';
@@ -4986,10 +5056,16 @@ function wireDrawer(it, d){
   $('#statusSeg',d).addEventListener('click', async e=>{
     const b = e.target.closest('[data-status]'); if(!b) return;
     const controls=$$('#statusSeg [data-status]',d);controls.forEach(button=>button.disabled=true);
-    const changed=await changeItemStatus(it,b.dataset.status);
+    animateControlFeedback(b);
+    const syncStatus=()=>{
+      if(!d.isConnected||openId!==it.id)return;
+      controls.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.status===it.status)));
+      if(isEpisodic(it))syncTracker(it,d);
+    };
+    const changed=await changeItemStatus(it,b.dataset.status,syncStatus);
     controls.forEach(button=>button.disabled=false);
-    if(!changed) return;
-    $$('#statusSeg [data-status]',d).forEach(button=>button.setAttribute('aria-pressed',String(button===b)));
+    syncStatus();
+    if(!changed||!d.isConnected||openId!==it.id)return;
     for(const field of ['page','chapter','season','episode']){
       const input=d.querySelector(`[data-f="${field}"]`); if(input) input.value=it[field]||0;
     }
@@ -5004,7 +5080,6 @@ function wireDrawer(it, d){
       $('#watchPositionText',d).value=formatTimestamp(it.stoppedAtSec);$('#watchPositionRange',d).value=it.stoppedAtSec;
       $('#watchPositionTrigger',d).innerHTML=`${icon('timer',17)}<span>${esc(tr('position.cta'))}</span>`;refreshIcons(d);
     }
-    animateControlFeedback(b);
     touch();
   });
 

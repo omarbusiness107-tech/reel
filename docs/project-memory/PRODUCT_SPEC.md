@@ -2,7 +2,7 @@
 
 Last verified: 2026-12-27 (web title, season, and episode ratings); native Discover shelves and Ask Reel pick review verified 2026-12-15
 Repository/branch: Reel / codex/reel-cinema-journal; web baseline from main
-Verified against: current working tree
+Verified against: current working tree, including queued web episode tracking
 Purpose: Intended product behavior, with emphasis on the recommendation experience.
 
 ## Product behavior
@@ -10,6 +10,9 @@ Purpose: Intended product behavior, with emphasis on the recommendation experien
 In web Title Details, the personal rating slider supports half-point scores through 10 by tap, drag, and keyboard. A purple track and score circle reflect the rating, and Clear rating returns the title to Unrated. Personal scores use the existing private library storage.
 
 Series and anime episode rows open an optional half-point rating dialog. Season groups offer a separate season score, and Your progress links to the current watched episode. Save commits the selected score independently of watch history and the overall title score. Signed-in scores belong to the private library entry.
+
+The web Details +1 episode button previews progress as it saves. Extra taps queue the next unwatched episodes and save together once the current request completes. A failed save restores the last confirmed progress and reports an error.
+
 
 
 In web Title Details, Your tags stays visible with Notes. Users can add suggested or custom tags, rename or remove tags from the current title, and choose a color. Tags remain private strings for compatibility with the mobile library. Colors are private interface preferences shared by tags with the same name.
