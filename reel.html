@@ -2596,6 +2596,16 @@ function normalizePerson(person){
   return {name:'',image:'',role:'',sourceUrl:'',summary:'',birthday:'',country:'',description:'',...(person||{})};
 }
 /** Bring an item saved by an older build up to the current shape. */
+function readingTotal(item){
+  const isBook=item.type==='book';
+  const current=Number(isBook?item.page:item.chapter)||0;
+  let total=Number(isBook?item.pages:item.chapters)||0;
+  // Berserk's numbered release is distinct from the publisher site's index.
+  if(item.type==='manga'&&norm(item.title||'')==='berserk'&&(!item.year||Number(item.year)===1989)){
+    total=Math.max(total,386);
+  }
+  return total>0&&total>=current?total:null;
+}
 function migrate(i){
   const verifiedArtwork=i.type==='movie'?verifiedMovieArtwork(i.title,i.year):null;
   const previousCover=String(i.cover||'');
@@ -2609,6 +2619,8 @@ function migrate(i){
     score:null, country:'', language:'', showStatus:'', seasons:null, ageRating:'',
     nextSeasonConfirmed:false, futureEpisodeConfirmed:false,watchedEpisodes:null,
     ...i,
+    ...(['manga','manhwa'].includes(i.type)?{chapters:readingTotal(i)}:{}),
+    ...(i.type==='book'?{pages:readingTotal(i)}:{}),
     cover,
     banner,
     noCover: cover ? false : !!i.noCover,
@@ -2970,7 +2982,7 @@ async function resetItemProgress(it){
 }
 async function applyChapterProgress(it,value,{complete=false}={}){
   if(!personalActionsReady()||trackingPending.has(it.id)||!['manga','manhwa','book'].includes(it.type)||!Number.isFinite(Number(value)))return false;
-  const field=it.type==='book'?'page':'chapter',total=Number(it.type==='book'?it.pages:it.chapters),previous=Number(it[field])||0;
+  const field=it.type==='book'?'page':'chapter',total=readingTotal(it),previous=Number(it[field])||0;
   const target=Math.min(Math.max(0,Math.floor(Number(value))),total>0?total:1000000);
   if(target===previous&&!complete&&!state.events.some(event=>event.titleId===it.id&&event.mediaType===it.type&&Number(event[field])>target))return true;
   const generation=cloud.generation,originalId=it.id,watchedAt=new Date().toISOString(),requestId=crypto.randomUUID();
@@ -2978,6 +2990,7 @@ async function applyChapterProgress(it,value,{complete=false}={}){
   try{
     let event=null,status=complete?'done':target>previous&&['want','suggested','paused','waiting'].includes(it.status)?'going':it.status;
     let chapter=target;
+    if(it.type==='book')it.pages=total;else it.chapters=total;
     if(cloud.user){
       if(!await ensureCloudWatchTarget(it))throw new Error('Library has not finished syncing');
       trackingPending.add(it.id);
@@ -4379,6 +4392,43 @@ function openUnitRating(it,host,trigger){
   dialog.showModal();
   dialog.querySelector('input').focus();
 }
+function readingTrackerMarkup(it){
+  const field=it.type==='book'?'page':'chapter';
+  const label=field==='page'?'Page':'Chapter';
+  return `<section class="progress-tracker reading-progress" aria-labelledby="trackingTitle">
+    <h3 id="trackingTitle">${esc(tr('tracking.progress'))}</h3>
+    <div class="progress-overview" data-reading-overview></div>
+    <div class="field">
+      <label for="trackedReading">${label}</label>
+      <div class="progress-step">
+        <button type="button" data-reading-step="-1" aria-label="Decrease ${field}">−</button>
+        <input id="trackedReading" type="number" min="0" step="1" data-f="${field}" value="${Number(it[field])||0}" aria-describedby="readingLimit">
+        <button type="button" data-reading-step="1" aria-label="Increase ${field}">+</button>
+      </div>
+      <span class="progress-limit" id="readingLimit"></span>
+    </div>
+    <div class="show-progress" data-reading-meter></div>
+    <div class="tracking-actions"><button class="btn sm" type="button" id="quickBump">${icon('plus',14)}${field==='page'?'+10 pages':'+1 chapter'}</button></div>
+  </section>`;
+}
+function syncReadingTracker(it,drawer){
+  const tracker=drawer.querySelector('.reading-progress');
+  if(!tracker)return;
+  const isBook=it.type==='book',field=isBook?'page':'chapter';
+  const current=Number(it[field])||0,total=readingTotal(it);
+  const percent=total?Math.round(current/total*100):0;
+  const input=tracker.querySelector('input');
+  input.value=current;
+  if(total)input.max=total;else input.removeAttribute('max');
+  tracker.querySelector('#readingLimit').textContent=total?`of ${total} ${isBook?'pages':'chapters'}`:`Total ${isBook?'pages':'chapters'} unavailable`;
+  tracker.querySelector('[data-reading-overview]').innerHTML=`<div class="progress-ring" style="--percent:${percent}" aria-hidden="true"><span><b class="progress-ring-watched">${current}</b><b class="progress-ring-total">${total?'/ '+total:'—'}</b></span></div><div><small>Last read</small><strong>${isBook?'Page':'Chapter'} ${current}</strong></div>`;
+  tracker.querySelector('[data-reading-meter]').innerHTML=total?`<div class="show-progress-track" role="progressbar" aria-label="Reading progress" aria-valuenow="${percent}" style="--percent:${percent}"><i></i></div><span>${percent}%</span>`:'';
+  const pending=trackingPending.has(it.id);
+  input.disabled=pending;
+  tracker.querySelector('[data-reading-step="-1"]').disabled=pending||!current;
+  tracker.querySelector('[data-reading-step="1"]').disabled=pending||Boolean(total&&current>=total);
+  tracker.querySelector('#quickBump').disabled=pending||Boolean(total&&current>=total);
+}
 function trackerMarkup(it){
   const {guide,available,maxSeason,maxEpisode}=progressBounds(it);
   const core=window.ReelTrackingCore,continuous=core.continuousAnime(it),total=core.episodeList(it).length,limit=continuous?total:maxEpisode;
@@ -4489,7 +4539,10 @@ async function queueQuickEpisode(it,drawer,button){
 function wireProgressButtons(it,d){
   const qb=$('#quickBump',d);if(qb)qb.onclick=async()=>{
     if(isEpisodic(it)){await queueQuickEpisode(it,d,qb);return;}
-    qb.disabled=true;await bump(it,it.type==='book'?10:1);qb.disabled=false;
+    const saving=bump(it,it.type==='book'?10:1);
+    syncReadingTracker(it,d);
+    await saving;
+    syncReadingTracker(it,d);
     if(!d.isConnected||openId!==it.id)return;
     const field=it.type==='book'?'page':['manga','manhwa'].includes(it.type)?'chapter':'episode';
     const input=d.querySelector(`[data-f="${field}"]`);if(input)input.value=it[field]||0;
@@ -4764,19 +4817,7 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
   returnFocus = document.activeElement;
   openId = id;
   const {style,art,posterClass} = posterInner(it);
-  const prog = it.type==='book'
-    ? `<div class="two">
-         <div class="field"><label>Page</label><input type="number" min="0" data-f="page" value="${it.page||0}"></div>
-         <div class="field"><label>Total pages</label><input type="number" min="0" data-f="pages" value="${it.pages??''}" placeholder="Not set"></div>
-       </div>`
-    : (it.type==='manga'||it.type==='manhwa')
-      ? `<div class="two">
-           <div class="field"><label>Chapter</label><input type="number" min="0" data-f="chapter" value="${it.chapter||0}"></div>
-           <div class="field"><label>Total chapters</label><input type="number" min="0" data-f="chapters" value="${it.chapters??''}" placeholder="Not set"></div>
-         </div>`
-    : it.type==='movie'
-      ? ''
-      : trackerMarkup(it);
+  const prog=it.type==='movie'?'':isEpisodic(it)?trackerMarkup(it):readingTrackerMarkup(it);
 
   // Built into a fresh node every time: #drawerContent itself outlives each open, so
   // attaching listeners straight to it would stack one stale closure per item viewed.
@@ -4838,8 +4879,7 @@ function openItem(id,{fromHistory=false,focusTarget='[data-close]'}={}){
       ${prog}
       ${isEpisodic(it)?window.ReelTrackingUI?.seasonExplorer(it)||'':''}
       ${it.type==='movie'?movieWatchMarkup(it):''}
-      ${!isEpisodic(it)&&it.type!=='movie'?`<div class="field"><button class="btn sm" id="quickBump">${icon('plus',13)}${it.type==='book'?'+10 pages':((it.type==='manga'||it.type==='manhwa')?'+1 chapter':'+1 episode')}</button>
-        ${it.type==='series'?`<button class="btn sm ghost" id="nextSeason">Next season</button>`:''}</div>`:''}
+
 
       ${watchPositionMarkup(it)}
 
@@ -5007,6 +5047,7 @@ function wireDrawer(it, d){
     it[f] = v;
     it.updated = now(); save();
     if(f==='type') { refreshLibrarySurfaces({genres:true,counts:true}); openItem(it.id); return; }
+    if(f==='pages'||f==='chapters')syncReadingTracker(it,d);
     if(f==='cover'||f==='page'||f==='pages'||f==='chapter'||f==='chapters'||f==='episode'||f==='season'){ renderGrid(); renderRail(); }
     if(f==='historyBanner'&&window.ReelTrackingUI?.page==='activity')window.ReelTrackingUI.refresh();
   };
@@ -5048,7 +5089,10 @@ function wireDrawer(it, d){
       else if(Number(position.episode)!==window.ReelTrackingCore.episodeNumber(it))d.querySelector('#trackingFeedback').textContent=tr('tracking.limit');
     }else if(e.target.matches('[data-f="chapter"]')&&['manga','manhwa'].includes(it.type)||e.target.matches('[data-f="page"]')&&it.type==='book'){
       const input=e.target;input.disabled=true;
-      await applyChapterProgress(it,input.value);input.value=it[it.type==='book'?'page':'chapter']||0;input.disabled=false;
+      const saving=applyChapterProgress(it,input.value);
+      syncReadingTracker(it,d);
+      await saving;
+      syncReadingTracker(it,d);
       $$('#statusSeg [data-status]',d).forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.status===it.status)));
     }else if(e.target.matches('select[data-f]'))updateField(e);
   });
@@ -5074,6 +5118,7 @@ function wireDrawer(it, d){
       if(movieControls){movieControls.outerHTML=movieWatchMarkup(it);refreshIcons(d);}
     }
     if(isEpisodic(it)){syncTracker(it,d);syncEpisodeExplorer(it,d);syncAutomaticProgress(it,d);}
+    syncReadingTracker(it,d);
     const waitingHelp=d.querySelector('.waiting-help');if(waitingHelp)waitingHelp.hidden=it.status!=='waiting';
     if($('#watchPositionSaved',d)){
       $('#watchPositionSaved',d).textContent=formatTimestamp(it.stoppedAtSec);
@@ -5131,6 +5176,12 @@ function wireDrawer(it, d){
     resetting=false;resetCancel.disabled=false;resetConfirm.disabled=false;resetPanel.removeAttribute('aria-busy');
     resetConfirm.textContent=tr('reset.submit');resetMessage.textContent=tr('reset.error');resetCancel.focus();
   };
+  syncReadingTracker(it,d);
+  d.querySelectorAll('[data-reading-step]').forEach(button=>button.onclick=()=>{
+    const input=d.querySelector('#trackedReading');
+    input.value=(Number(input.value)||0)+Number(button.dataset.readingStep);
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
   wireProgressButtons(it,d);
   const cc = $('#clearCover',d); if(cc) cc.onclick = ()=>{ it.cover=''; touch(); openItem(it.id); };
 
@@ -6072,7 +6123,7 @@ function applyMeta(it, c, {force=false}={}){
   if(c.year && (force || !it.year)) it.year = c.year;
   if(c.runtime && (force || !it.runtime)) it.runtime = c.runtime;
   if(c.pages && (force || !it.pages)) it.pages = c.pages;
-  if(c.chapters && (force || !it.chapters)) it.chapters = c.chapters;
+  if(c.chapters && (force || !it.chapters)) it.chapters = readingTotal({...it,chapters:c.chapters});
   if(c.synopsis && (force || !it.synopsis)) it.synopsis = c.synopsis;
   if(c.creator && (force || !it.creator)) it.creator = c.creator;
   if(c.cast?.length && (force || !it.cast.length)) it.cast = c.cast;
